@@ -1,12 +1,10 @@
-// Aअgyan360 CONTACT SETTINGS
-// Replace the values below before publishing. Keep the quotes.
-window.Aअgyan360_CONFIG = {
-  contactEmail: "YOUR_BUSINESS_EMAIL",
-  phone: "YOUR_PHONE_NUMBER",
-  whatsappNumber: "YOUR_WHATSAPP_NUMBER"
+// Public website settings only. Never add bot tokens or private API keys here.
+window.AGYAN360_CONFIG = {
+  brand: "अGyan360",
+  contactEmail: "agyan24x7@gmail.com",
+  phone: "+91 9307481211",
+  whatsappNumber: "919307481211",
+  chatUrl: "https://t.me/agyan360_bot",
+  serviceArea: "NCR, India",
+  googleSheetsEndpoint: "" // Add deployed Google Apps Script Web App URL after setup
 };
-
-// Example:
-// contactEmail: "hello@Aअgyan360.in"
-// phone: "+91 98765 43210"
-// whatsappNumber: "919876543210"  // country code + number, digits only

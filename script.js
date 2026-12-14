@@ -1,100 +1,12 @@
 (() => {
-  const config = window.Aअgyan360_CONFIG || {};
-  const body = document.body;
-  const langToggle = document.getElementById("langToggle");
-  const langLabel = document.getElementById("langLabel");
-  const menuToggle = document.getElementById("menuToggle");
-  const mainNav = document.getElementById("mainNav");
-  let currentLang = "en";
-
-  function setLanguage(lang) {
-    currentLang = lang;
-    body.classList.toggle("lang-hi", lang === "hi");
-    document.documentElement.lang = lang === "hi" ? "hi" : "en";
-    document.querySelectorAll("[data-en][data-hi]").forEach((el) => {
-      const value = el.getAttribute(lang === "hi" ? "data-hi" : "data-en");
-      if (value !== null) el.innerHTML = value;
-    });
-    document.querySelectorAll("option[data-en][data-hi]").forEach((el) => {
-      el.textContent = el.getAttribute(lang === "hi" ? "data-hi" : "data-en");
-    });
-    langLabel.textContent = lang === "hi" ? "English" : "हिंदी";
-    langToggle.setAttribute("aria-label", lang === "hi" ? "Switch to English" : "हिंदी में देखें");
-    try { localStorage.setItem("Aअgyan360-language", lang); } catch (_) {}
-  }
-
-  langToggle.addEventListener("click", () => setLanguage(currentLang === "en" ? "hi" : "en"));
-  try {
-    const saved = localStorage.getItem("Aअgyan360-language");
-    if (saved === "hi") setLanguage("hi");
-  } catch (_) {}
-
-  menuToggle.addEventListener("click", () => {
-    const open = mainNav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(open));
-    menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-  });
-  mainNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  }));
-
-  document.getElementById("year").textContent = new Date().getFullYear();
-
-  const email = (config.contactEmail || "").trim();
-  const phone = (config.phone || "").trim();
-  const whatsapp = (config.whatsappNumber || "").replace(/\D/g, "");
-  const emailReady = email && !email.includes("YOUR_");
-  const phoneReady = phone && !phone.includes("YOUR_");
-  document.getElementById("emailDisplay").textContent = emailReady ? email : "Add your business email";
-  document.getElementById("phoneDisplay").textContent = phoneReady ? phone : "Add your business number";
-
-  const form = document.getElementById("demoForm");
-  const note = document.getElementById("formNote");
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const name = String(data.get("name") || "").trim();
-    const caller = String(data.get("phone") || "").trim();
-    const business = String(data.get("business") || "");
-    const interest = String(data.get("interest") || "");
-    const message = String(data.get("message") || "").trim();
-    const subject = encodeURIComponent("Aअgyan360 — Free Demo Request");
-    const bodyText = [
-      "New demo request for Aअgyan360",
-      `Name: ${name}`,
-      `Phone: ${caller}`,
-      `Business: ${business}`,
-      `Interested in: ${interest}`,
-      `Requirement: ${message || "Not specified"}`
-    ].join("\n");
-
-    if (emailReady) {
-      window.location.href = `mailto:${email}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
-      note.textContent = currentLang === "hi" ? "आपके Email App में रिक्वेस्ट तैयार की जा रही है। Send दबाना न भूलें।" : "Your email app is opening with the request. Remember to press Send.";
-    } else if (whatsapp) {
-      const waText = encodeURIComponent(bodyText);
-      window.open(`https://wa.me/${whatsapp}?text=${waText}`, "_blank", "noopener");
-      note.textContent = currentLang === "hi" ? "WhatsApp पर आपकी रिक्वेस्ट तैयार है। Send दबाएँ।" : "Your request is ready in WhatsApp. Press Send to submit.";
-    } else {
-      note.textContent = currentLang === "hi"
-        ? "फॉर्म चालू करने के लिए config.js में अपना Business Email या WhatsApp नंबर जोड़ें।"
-        : "To activate this form, add your business email or WhatsApp number in config.js.";
-    }
-  });
-
-  const revealItems = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    revealItems.forEach((el) => observer.observe(el));
-  } else {
-    revealItems.forEach((el) => el.classList.add("is-visible"));
-  }
+ const config=window.AGYAN360_CONFIG||{}, body=document.body; let lang='en';
+ const langToggle=document.getElementById('langToggle'), langLabel=document.getElementById('langLabel'), menu=document.getElementById('menuToggle'), nav=document.getElementById('mainNav');
+ function setLang(v){lang=v;body.classList.toggle('lang-hi',v==='hi');document.documentElement.lang=v==='hi'?'hi':'en';document.querySelectorAll('[data-en][data-hi]').forEach(e=>e.innerHTML=e.getAttribute(v==='hi'?'data-hi':'data-en'));document.querySelectorAll('option[data-en][data-hi]').forEach(e=>e.textContent=e.getAttribute(v==='hi'?'data-hi':'data-en'));if(langLabel)langLabel.textContent=v==='hi'?'English':'हिंदी';try{localStorage.setItem('agyan360-language',v)}catch(e){}}
+ if(langToggle)langToggle.addEventListener('click',()=>setLang(lang==='en'?'hi':'en'));try{if(localStorage.getItem('agyan360-language')==='hi')setLang('hi')}catch(e){}
+ if(menu&&nav){menu.addEventListener('click',()=>{let o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(o))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')))}
+ const year=document.getElementById('year');if(year)year.textContent=new Date().getFullYear();
+ const email=document.getElementById('emailDisplay'),phone=document.getElementById('phoneDisplay');if(email)email.textContent=config.contactEmail||'agyan24x7@gmail.com';if(phone)phone.textContent=config.phone||'+91 9307481211';
+ const form=document.getElementById('demoForm'),note=document.getElementById('formNote');if(form&&note)form.addEventListener('submit',async ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(form).entries());if(!d.consent){note.textContent='Please accept the contact consent.';return}const payload={timestamp:new Date().toISOString(),name:d.name||'',phone:d.phone||'',email:d.email||'',business:d.business||'',industry:d.industry||'',interest:d.interest||'',message:d.message||'',source:'Website'};const endpoint=(config.googleSheetsEndpoint||'').trim();if(endpoint){note.textContent='Submitting your enquiry…';try{await fetch(endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});note.textContent='Thank you. Your enquiry has been submitted.';form.reset()}catch(e){note.textContent='Could not submit. Please contact us by WhatsApp or phone.'}}else{const msg=['New enquiry for अGyan360',`Name: ${payload.name}`,`Phone: ${payload.phone}`,`Email: ${payload.email}`,`Business: ${payload.business}`,`Industry: ${payload.industry}`,`Interested in: ${payload.interest}`,`Requirement: ${payload.message}`].join('\n');window.open(`https://wa.me/${(config.whatsappNumber||'919307481211').replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank','noopener');note.textContent='Your enquiry is ready in WhatsApp. Press Send to submit it. Google Sheets storage activates after the endpoint is configured.'}});
+ const ids=['taskCount','taskMinutes','workDays','autoPercent'];const x=Object.fromEntries(ids.map(i=>[i,document.getElementById(i)]));if(ids.every(i=>x[i])){const update=()=>{let n=Math.max(0,+x.taskCount.value||0),m=Math.max(0,+x.taskMinutes.value||0),d=Math.max(1,+x.workDays.value||1),p=Math.max(0,Math.min(100,+x.autoPercent.value||0)),mins=n*m*d*p/100;document.getElementById('autoValue').textContent=p+'%';document.getElementById('hoursSaved').textContent=(mins/60).toFixed(1)+' hrs';document.getElementById('minutesSaved').textContent=Math.round(mins).toLocaleString()+' minutes / month'};ids.forEach(i=>x[i].addEventListener('input',update));update()}
+ const reveals=document.querySelectorAll('.reveal');if('IntersectionObserver'in window){const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');ob.unobserve(e.target)}}),{threshold:.12});reveals.forEach(e=>ob.observe(e))}else reveals.forEach(e=>e.classList.add('is-visible'));
 })();

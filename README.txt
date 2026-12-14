@@ -1,53 +1,33 @@
-Aअgyan360 — HYBRID PROFESSIONAL WEBSITE
-======================================
+अGyan360 — UNIVERSAL AI AUTOMATION AGENCY WEBSITE
 
-This is a complete static website for GitHub Pages.
-It preserves the original Aअgyan360 logo supplied with the previous website.
+Included: bilingual homepage, services catalog, industry directory, repetitive-work calculator, lead form, Chat Now button, About, Contact, Privacy, Terms, Disclaimer, Cookie, Refund/Cancellation pages, SEO sitemap/robots and Google Apps Script for Google Sheets.
 
-FILES
------
-index.html                 Main bilingual website
-styles.css                 Responsive hybrid dark + white visual design
-script.js                  Hindi/English toggle, mobile menu, form behaviour, reveal effects
-config.js                  Business email / phone / WhatsApp configuration
-assets/Aअgyan360-logo.png    Original Aअgyan360 logo
-README.txt                 This guide
+BUSINESS DETAILS
+Brand: अGyan360
+Type: Proprietorship
+Email: agyan24x7@gmail.com
+Phone/WhatsApp: +91 9307481211
+Location: NCR, India
+Chat URL: https://t.me/agyan360_bot
+Online payment: Not enabled
 
-BEFORE PUBLISHING
------------------
-1. Open config.js.
-2. Replace:
-   YOUR_BUSINESS_EMAIL
-   YOUR_PHONE_NUMBER
-   YOUR_WHATSAPP_NUMBER
-3. Save the file.
+PUBLISH
+1. Download and extract this ZIP.
+2. Back up your current GitHub repository first.
+3. Upload all extracted files/folders to the repository root (same level as index.html).
+4. Commit to the branch configured for GitHub Pages.
+5. Wait for deployment and test every page on mobile and desktop.
 
-CONTACT FORM
-------------
-The form is front-end only and does not store data on the website.
-If contactEmail is configured, it opens the visitor's email app with a pre-filled
-demo request. If email is not configured but whatsappNumber is, it opens WhatsApp
-with a pre-filled message. The visitor must press Send.
+GOOGLE SHEETS LEADS — MUST CONFIGURE
+1. Create a Google Sheet.
+2. Extensions > Apps Script; paste google-apps-script/Code.gs and save.
+3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+4. Copy the Web App URL.
+5. Paste it in config.js as googleSheetsEndpoint. Commit the change.
+6. Submit a test enquiry and confirm a row appears in the Leads tab. Restrict Sheet sharing.
 
-GITHUB PAGES UPDATE
--------------------
-1. Open your existing GitHub repository.
-2. Upload/replace index.html, styles.css, script.js, config.js and README.txt
-   in the repository root.
-3. Upload/replace assets/Aअgyan360-logo.png inside the assets folder.
-4. Commit changes to the main branch.
-5. GitHub Pages will redeploy the site automatically.
+CHAT
+The floating Chat Now button opens https://t.me/agyan360_bot. Visitors leave the website to chat. Embedded on-page chat requires a separate secure backend. Do not expose bot tokens, API keys or Make secrets in GitHub files.
 
 IMPORTANT
----------
-No paid API, backend, database or external form service is included.
-Google Fonts are loaded from Google Fonts; if unavailable, system font fallbacks
-are used. The site is designed for GitHub Pages and relative asset paths.
-
-
-CHAT NOW BUTTON
----------------
-A fixed Chat Now button is included on desktop and mobile. It opens the existing
-Aअgyan360 assistant at https://t.me/aAअgyan360_bot in a new tab/app. The website
-button itself does not display the platform name. No bot token or Make workflow
-configuration is stored in the website files.
+The lead form opens WhatsApp until the Google Apps Script URL is configured. It does not store leads in Sheets before that setup. Legal pages are practical drafts; verify real data flows and applicable legal requirements before launch. A complete street address and proprietor's legal name were not provided and have not been invented. SEO files help discovery but cannot guarantee Google ranking.
