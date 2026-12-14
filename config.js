@@ -4,7 +4,7 @@ window.AGYAN360_CONFIG = {
   contactEmail: "agyan24x7@gmail.com",
   phone: "+91 9307481211",
   whatsappNumber: "919307481211",
-  chatUrl: "https://t.me/agyan360_bot",
+  chatUrl: "https://t.me/agyan360_bot?start=website",
   serviceArea: "NCR, India",
   googleSheetsEndpoint: "" // Add deployed Google Apps Script Web App URL after setup
 };
