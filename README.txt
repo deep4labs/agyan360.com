@@ -1,6 +1,6 @@
 अGyan360 — UNIVERSAL AI AUTOMATION AGENCY WEBSITE
 
-Included: bilingual homepage, services catalog, industry directory, repetitive-work calculator, lead form, Chat Now button connected to the existing AI assistant, About, Contact, Privacy, Terms, Disclaimer, Cookie, Refund/Cancellation pages, SEO sitemap/robots and Google Apps Script for Google Sheets.
+Included: text-only अGyan360 wordmark in header (no logo image upload needed), bilingual homepage, services catalog, industry directory, repetitive-work calculator, lead form, Chat Now button connected to the existing AI assistant, About, Contact, Privacy, Terms, Disclaimer, Cookie, Refund/Cancellation pages, SEO sitemap/robots and Google Apps Script for Google Sheets.
 
 BUSINESS DETAILS
 Brand: अGyan360
@@ -31,3 +31,6 @@ The floating Chat Now button opens the existing अGyan360 AI assistant at https
 
 IMPORTANT
 The lead form opens WhatsApp until the Google Apps Script URL is configured. It does not store leads in Sheets before that setup. Legal pages are practical drafts; verify real data flows and applicable legal requirements before launch. A complete street address and proprietor's legal name were not provided and have not been invented. SEO files help discovery but cannot guarantee Google ranking.
+
+HEADER BRAND
+The top-left logo image has been removed from all pages. The header now displays the text “अGyan360”, so no logo image or assets upload is required for the brand mark.
