@@ -6,5 +6,5 @@ window.AGYAN360_CONFIG = {
   whatsappNumber: "919307481211",
   chatUrl: "https://t.me/agyan360_bot?start=website",
   serviceArea: "NCR, India",
-  googleSheetsEndpoint: "" // Add deployed Google Apps Script Web App URL after setup
+  googleSheetsEndpoint: "https://script.google.com/macros/s/AKfycbxvNsDjlt5YZiAcC_Y_BzjhqSl65RWh7hIaoc2_37jo5mY9O0S6kqgS8AM2xk47QUUFnQ/exec" // Add deployed Google Apps Script Web App URL after setup
 };
