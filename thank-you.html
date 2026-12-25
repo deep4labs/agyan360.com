@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Demo enquiry confirmation | अGyan360</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#102239;background:#f2f7f8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px; background:radial-gradient(ellipse at top left,#d5f0ec 0%,transparent 70%),#f2f7f8}
+main{width:min(100%,560px);padding:clamp(25px,6vw,50px);background:#fff;border:1px solid #d6e5e6;border-radius:24px;box-shadow:0 18px 46px #14363312}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.6px;color:#102239;margin-bottom:30px}.brand b{color:#0f766e}
+.icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e0f2f1;color:#0f766e;font-size:30px;margin-bottom:20px}
+.kicker{font-weight:760;font-size:12px;letter-spacing:.1em;color:#0f766e;text-transform:uppercase}
+h1{font-size:clamp(27px,5vw,38px);line-height:1.25;margin:12px 0;color:#111f33}p{line-height:1.65;color:#405267;font-size:16px}
+.notice{border-left:3px solid #0f766e;background:#f3f8f8;padding:12px 16px;border-radius:8px;margin:22px 0}a{display:inline-block;background:#0f766e;color:#fff;border-radius:12px;padding:13px 20px;text-decoration:none;font-weight:700}
+a:focus-visible{outline:3px solid #e5a000;outline-offset:4px}small{display:block;margin-top:25px;color:#576b78;line-height:1.5} [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><b>अ</b>Gyan360</div>
+<section id="unconfirmed">
+<div class="icon" aria-hidden="true">i</div><div class="kicker">Demo request</div>
+<h1>डेमो के लिए अनुरोध भेजें</h1>
+<p>इस पेज पर अभी कोई सफल enquiry की पुष्टि उपलब्ध नहीं है। कृपया पहले डेमो फॉर्म भरें।</p>
+<a href="./#contact">डेमो फॉर्म पर जाएँ →</a>
+</section>
+<section id="confirmed" hidden aria-live="polite">
+<div class="icon" aria-hidden="true">✓</div><div class="kicker" id="successKicker">Enquiry received</div>
+<h1 id="successTitle">धन्यवाद! आपका अनुरोध मिल गया है।</h1>
+<p id="successCopy">आपकी डेमो enquiry सफलतापूर्वक दर्ज हो गई है। हमारी टीम उपलब्ध समय की पुष्टि के लिए आपसे संपर्क कर सकती है।</p>
+<div class="notice" id="successNotice">ध्यान दें: डेमो का समय अभी बुक नहीं हुआ है। यह enquiry प्राप्त होने की पुष्टि है।</div>
+<a href="./" id="homeLink">वेबसाइट पर वापस जाएँ →</a>
+</section>
+<small>अGyan360 · AI agents &amp; business automation</small>
+</main>
+<script>
+(function(){try{const raw=sessionStorage.getItem('agyan360-confirmed-enquiry');if(!raw)return;const r=JSON.parse(raw);if(!r||r.verified!==true||!(/^[0-9a-f-]{36}$/i.test(r.id))||Date.now()-r.at>30*60*1000||Date.now()-r.at<0)return;
+document.getElementById('unconfirmed').hidden=true;document.getElementById('confirmed').hidden=false;
+if(r.lang==='en'){document.documentElement.lang='en';document.getElementById('successTitle').textContent='Thank you! We received your request.';document.getElementById('successCopy').textContent='Your demo enquiry has been recorded. Our team can contact you to confirm an available time.';document.getElementById('successNotice').textContent='This confirms receipt of your enquiry, not a booked demo appointment.';document.getElementById('homeLink').textContent='Back to website →';}
+}catch(e){/* no verified receipt: never display success */}})();
+</script>
+</body></html>
