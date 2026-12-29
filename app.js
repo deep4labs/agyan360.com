@@ -70,7 +70,7 @@ function goToEnquiry(event,type,choice){
  form.scrollIntoView({block:'start',behavior:'instant'})
  form.focus({preventScroll:true})
 }
-document.querySelectorAll('header .btn,.intro .main').forEach(a=>a.onclick=event=>goToEnquiry(event,'call','Help me choose'))
+document.querySelectorAll('.intro .main').forEach(a=>a.onclick=event=>goToEnquiry(event,'call','Help me choose'))
 function minDate(){date.min=new Date(Date.now()+331*60000).toISOString().slice(0,16)}
 minDate();date.onfocus=minDate
 const phone=form.elements.phone

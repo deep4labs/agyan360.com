@@ -121,7 +121,7 @@ Object.assign(dictionary,{
  'Request a free demo, consultation or quote. Use the form, WhatsApp or email and we’ll confirm the next step with you.':'फ्री डेमो, सलाह या कोटेशन के लिए फॉर्म, WhatsApp या ईमेल से अपनी जरूरत भेजें। हम आपसे संपर्क करेंगे।'
 })
 Object.assign(dictionary,{
- 'Billing':'बिलिंग','Home':'होम','Portfolio':'पोर्टफोलियो','Invoicing & Billing':'इनवॉइस और बिलिंग','All services':'सभी सेवाएँ','Invoice demo':'इनवॉइस डेमो','Project pricing':'प्रोजेक्ट की कीमत','Watch demo on YouTube':'YouTube पर डेमो देखें',
+ 'Contact Us.':'संपर्क करें।','Who we help':'हम किनकी मदद करते हैं','Project pricing.':'प्रोजेक्ट की कीमत।','Explore industries':'उद्योग देखें','Explore packages':'पैकेज देखें','Billing':'बिलिंग','Home':'होम','Portfolio':'पोर्टफोलियो','Invoicing & Billing':'इनवॉइस और बिलिंग','All services':'सभी सेवाएँ','Invoice demo':'इनवॉइस डेमो','Project pricing':'प्रोजेक्ट की कीमत','Watch demo on YouTube':'YouTube पर डेमो देखें',
  'Phone':'फोन','Send enquiry':'पूछताछ भेजें',
  'For direct enquiries, enter your phone and industry. We save your details in Google Sheets to follow up.':'फॉर्म से सीधे भेजने के लिए फोन और इंडस्ट्री भरें। आपसे संपर्क करने के लिए हम जानकारी Google Sheets में सेव करते हैं।'
 })
