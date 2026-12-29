@@ -123,3 +123,5 @@ header{z-index:20;background:#14251fee}.bar{height:76px}.brand span,.eyebrow,.la
 @media(max-width:920px){.bar{height:70px}nav.show{display:grid;gap:0;padding:12px 5%;max-height:calc(100dvh - 70px);overflow-y:auto}.nav-item{display:grid;grid-template-columns:minmax(0,1fr) 48px}.nav-toggle{width:48px;min-height:44px}.nav-dropdown{position:static;grid-column:1/-1;min-width:0;padding:4px;margin-bottom:8px;box-shadow:none}.nav-link{min-height:44px}.nav-dropdown a{padding:14px}.page-intro{padding-top:52px}.page-intro h1{font-size:clamp(2.6rem,10vw,4rem)}}
 
 .art img{filter:grayscale(1) sepia(.35) saturate(1.4) hue-rotate(65deg)}
+
+.strip button:nth-child(n) svg{color:#9ed1ae}.strip button:nth-child(2n) svg{color:#dfc98a}
