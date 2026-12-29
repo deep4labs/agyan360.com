@@ -31,7 +31,7 @@ function toggle(a,b,v){$(a).setAttribute('aria-pressed',!v);$(b).setAttribute('a
 function showDemos(v){
  if(!$('#gallery'))return
  toggle('#creative','#demos',v)
- $('#gallery').innerHTML=v?demos.map(([id,title,hi,type],i)=>'<button data-demo="'+i+'" class="tile demo"><div class="pic video-preview" data-video-id="'+id+'"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" loading="lazy" alt="'+title+' video preview">'+icon('play')+'<span class="video-fallback">Watch demo on YouTube</span></div><b>'+title+'</b><span>'+type+'</span></button>').join(''):services.map((s,i)=>'<button class="tile" data-index="'+i+'" aria-haspopup="dialog"><div class="pic"><img src="project-'+i+'.webp" alt=""></div><b>'+s[5]+'</b><span>'+s[6]+'</span></button>').join('')
+ $('#gallery').innerHTML=v?demos.map(([id,title,hi,type],i)=>'<a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener" data-demo="'+i+'" class="tile demo"><div class="pic video-preview" data-video-id="'+id+'"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" loading="lazy" alt="'+title+' video preview">'+icon('play')+'<span class="video-fallback">Watch demo on YouTube</span></div><b>'+title+'</b><span>'+type+'</span></a>').join(''):services.map((s,i)=>'<button class="tile" data-index="'+i+'" aria-haspopup="dialog"><div class="pic"><img src="project-'+i+'.webp" alt=""></div><b>'+s[5]+'</b><span>'+s[6]+'</span></button>').join('')
 }
 showDemos(new URLSearchParams(location.search).get('view')!=='creative')
 if($('#creative'))$('#creative').onclick=()=>showDemos(false)

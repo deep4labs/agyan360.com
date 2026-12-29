@@ -1,7 +1,7 @@
 // Separate static pages and accessible dropdowns. No new backend calls.
 (() => {
  const nav=document.querySelector('#navigation'); if(!nav)return;
- const pointer=matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1041px)');
+ const pointer=matchMedia('(hover: hover) and (pointer: fine) and (min-width: 921px)');
  const items=[...nav.querySelectorAll('.nav-item')];
  const state=(item,open)=>{const btn=item.querySelector('.nav-toggle'),panel=item.querySelector('.nav-dropdown');if(!btn||!panel)return;btn.setAttribute('aria-expanded',String(open));panel.hidden=!open;};
  const closeOthers=item=>items.forEach(other=>{if(other!==item)state(other,false)});
@@ -12,6 +12,6 @@
  thumbnails();new MutationObserver(thumbnails).observe(document.querySelector('main'),{childList:true,subtree:true});
  // Compatibility for bookmarked one-page section URLs; preserve the enquiry query and hash.
  const legacy={services:'services.html',catalog:'services.html',industries:'industries.html',how:'industries.html',calculator:'services.html',pricing:'pricing.html',billing:'billing.html',about:'about.html',portfolio:'portfolio.html','demo-videos':'portfolio.html'};
- function routeLegacy(){const here=document.body.dataset.page;const anchor=location.hash.slice(1);const target=here==='index.html'?legacy[anchor]:here==='services.html'&&['industries','how'].includes(anchor)?'industries.html':here==='billing.html'&&anchor==='pricing'?'pricing.html':null;if(target){const next=new URL(target,location.href);next.search=location.search;next.hash=anchor==='demo-videos'?'portfolio':anchor;location.replace(next.href)}}
+ function routeLegacy(){const here=document.body.dataset.page;const anchor=location.hash.slice(1);const target=here==='services.html'&&['industries','how'].includes(anchor)?'industries.html':here==='billing.html'&&anchor==='pricing'?'pricing.html':null;if(target){const next=new URL(target,location.href);next.search=location.search;next.hash=anchor==='demo-videos'?'portfolio':anchor;location.replace(next.href)}}
  routeLegacy();addEventListener('hashchange',routeLegacy);
 })();

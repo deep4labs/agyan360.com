@@ -15,7 +15,7 @@ categories.forEach((name,i)=>{
  b.onclick=()=>filterCatalogue(i)
  filters.append(b)
 })
-filterCatalogue(4)
+filterCatalogue(document.body.dataset.page==='index.html'?0:4)
 const extra=document.createElement('optgroup')
 extra.label='Service catalogue'
 select.append(extra)
@@ -39,7 +39,7 @@ function refreshTime(){
 taskInputs.forEach(el=>{if(el)el.oninput=refreshTime})
 document.addEventListener('click',e=>{
  const trigger=e.target.closest('[data-demo]')
- if(!trigger)return
+ if(!trigger||trigger.matches('a[href]'))return
  const videoIndex=Number(trigger.dataset.demo)
  const [id,title,,desc]=demos[videoIndex]
  const link='https://www.youtube.com/watch?v='+id

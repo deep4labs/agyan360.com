@@ -17,13 +17,20 @@ async function run(){
  try{
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
- const errors=[],posts=[],thumbRequests=[];
+ const errors=[],posts=[],thumbRequests=[],videoOpens=[];
+ const realThumbs=new Map();let screenshotMode=false;
+ const shots=path.join(root,'qa-screenshots');fs.mkdirSync(shots,{recursive:true});
+ for(const id of videoIds){try{const r=await fetch('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',{signal:AbortSignal.timeout(10000)});const data=Buffer.from(await r.arrayBuffer());if(r.ok&&r.headers.get('content-type')?.includes('image/jpeg')&&data.length>3000)realThumbs.set(id,data)}catch{} }
+ console.log('Actual JPEGs for screenshots:',realThumbs.size,'of',videoIds.length);
  let mode='match';
  for(const ctx of [desktop,mobile]){
   await ctx.route('**/*',async route=>{const request=route.request(),u=new URL(request.url());if(u.origin===new URL(base).origin)return route.continue();
    if(u.hostname==='i.ytimg.com'){const id=u.pathname.split('/')[2];thumbRequests.push(u.pathname);if(!videoIds.includes(id))return route.abort();
+    if(screenshotMode&&realThumbs.has(id))return route.fulfill({status:200,contentType:'image/jpeg',body:realThumbs.get(id)});
+    if(screenshotMode)return route.abort();
     if(id===videoIds[0])return route.abort();
     return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#25332E"/></svg>'})}
+   if(u.hostname==='www.youtube.com'&&u.pathname==='/watch'){videoOpens.push(u.searchParams.get('v'));return route.fulfill({status:200,contentType:'text/html',body:'<title>Mock YouTube tab</title><p>Navigation intercepted by QA.</p>'})}
    if(u.hostname==='script.google.com'){if(request.method()==='POST'){posts.push(JSON.parse(request.postData()));return route.fulfill({status:200,body:'synthetic mock only'})}
     const callback=u.searchParams.get('callback'),id=u.searchParams.get('id');if(mode==='timeout')return route.fulfill({status:200,contentType:'text/javascript',body:'/* no callback: simulate receipt timeout */'});
     return route.fulfill({status:200,contentType:'text/javascript',body:callback+'('+JSON.stringify({ok:true,requestId:mode==='match'?id:'synthetic-mismatch'})+');'})}
@@ -34,22 +41,26 @@ async function run(){
  const page=await desktop.newPage();page.setDefaultTimeout(8000);
  await page.goto(base);
  check(await page.locator('#navigation').isVisible(),'desktop navigation visible');
+ check(await page.locator('#menu').isHidden(),'no desktop hamburger');
+ check(await page.locator('#home,#services,#catalog,#industries,#portfolio,#about,#calculator,#pricing,#contact').count()===9,'original homepage sections restored');
+ check(await page.locator('#catalog .catalog-grid article').count()===12&&await page.locator('#catalog .catalog-grid article:visible').count()>=3,'existing twelve services retained and main catalogue visible');
  const services=page.locator('nav .nav-item').filter({has:page.locator('a.nav-link[href="services.html"]')});
  const billing=page.locator('nav .nav-item').filter({has:page.locator('a.nav-link[href="billing.html"]')});
  await services.hover();check(await services.locator('.nav-dropdown').isVisible(),'desktop hover opens Services');
+ check(await services.locator('.nav-dropdown a').count()===13,'complete service dropdown lists twelve services and explore all');
  await billing.hover();check(await billing.locator('.nav-dropdown').isVisible()&&!(await services.locator('.nav-dropdown').isVisible()),'moving hover changes dropdown');
  await page.mouse.move(5,5);await services.locator('.nav-link').focus();check(await services.locator('.nav-dropdown').isVisible(),'keyboard focus opens menu');
  await page.keyboard.press('Tab');check(await services.locator('.nav-toggle').evaluate(e=>document.activeElement===e),'keyboard reaches dropdown toggle');
  await page.keyboard.press('Escape');check(!(await services.locator('.nav-dropdown').isVisible()),'Escape closes focused dropdown');
- await page.locator('nav a.nav-link[href="billing.html"]').click();await page.waitForURL('**/billing.html');
- check(await page.locator('#billing').isVisible(),'click opens distinct Billing page');
+ await services.hover();const [detail]=await Promise.all([desktop.waitForEvent('page'),services.locator('a[href="services.html#service-voice-agents"]').click()]);await detail.waitForURL('**/services.html#service-voice-agents');check(await detail.locator('#service-voice-agents').isVisible()&&page.url()===base,'service detail opens a separate tab and preserves home');await detail.close();
+ const [billTab]=await Promise.all([desktop.waitForEvent('page'),page.locator('nav a.nav-link[href="billing.html"]').click()]);await billTab.waitForURL('**/billing.html');check(await billTab.locator('#billing').isVisible()&&page.url()===base,'click opens distinct Billing in new tab');await billTab.close();await page.goto(base+'billing.html');
  await page.locator('[data-billing-enquiry]').click();check(await page.locator('#service').inputValue()==='Invoicing & Billing','Billing demo preselects correct enquiry');
  await page.locator('#language').click();check(await page.locator('html').getAttribute('lang')==='hi','Hindi language toggle');
  await page.reload();check(await page.locator('html').getAttribute('lang')==='hi','language preference survives reload');
  await page.locator('#language').click();
  const pages=['index.html','services.html','industries.html','billing.html','portfolio.html','pricing.html','about.html','contact.html'];
  for(const name of pages){const response=await page.goto(base+name);check(response.ok()&&await page.locator('h1').count()===1,name+' loads with a distinct single H1');check(await page.locator('#enquiry').isVisible(),name+' has enquiry form');check((await page.locator('link[rel="canonical"]').getAttribute('href'))==='https://deep4labs.github.io/agyan360.com/'+(name==='index.html'?'':name),name+' canonical URL')}
- for(const [hash,target] of [['services','services.html'],['industries','industries.html'],['pricing','pricing.html'],['portfolio','portfolio.html']]){await page.goto(base+'index.html#'+hash);await page.waitForURL('**/'+target+'#'+hash);check(page.url().endsWith(target+'#'+hash),'legacy #'+hash+' route maps correctly')}
+ for(const hash of ['services','industries','pricing','portfolio']){await page.goto(base+'index.html#'+hash);check(page.url().endsWith('index.html#'+hash)&&await page.locator('#'+hash).isVisible(),'original home #'+hash+' anchor preserved')}
  await page.goto(base+'portfolio.html');
  const gallery=page.locator('#gallery');
  await gallery.locator('.video-preview img').last().scrollIntoViewIfNeeded();
@@ -60,19 +71,21 @@ async function run(){
  const good=gallery.locator('.video-preview').filter({has:page.locator('img[src*="'+videoIds[1]+'"]')});await good.scrollIntoViewIfNeeded();
  await page.waitForFunction(id=>{const img=document.querySelector('img[src*="'+id+'"]');return img?.naturalWidth===480},videoIds[1]);
  check(await good.locator('img').isVisible(),'successful preview image visible');
- await gallery.locator('[data-demo="0"]').click();
- check(await page.locator('dialog[open]').isVisible(),'demo opens dialog');
- check(await page.locator('dialog a[href="https://www.youtube.com/watch?v='+videoIds[0]+'"]').isVisible(),'direct YouTube link available after embed/thumb failure');
- await page.locator('#close').click();
+ for(let i=0;i<4;i++){const a=gallery.locator('[data-demo="'+i+'"]');check(await a.getAttribute('href')==='https://www.youtube.com/watch?v='+videoIds[i]&&await a.getAttribute('target')==='_blank'&&(await a.getAttribute('rel')).includes('noopener'),'approved YouTube link '+i+' opens safely in new tab')}
+ const [videoTab]=await Promise.all([desktop.waitForEvent('page'),gallery.locator('[data-demo="0"]').click()]);await videoTab.waitForURL('https://www.youtube.com/watch?v='+videoIds[0]);check(videoOpens.includes(videoIds[0])&&page.url().endsWith('portfolio.html'),'thumbnail fallback still opens direct YouTube tab');await videoTab.close();
  const phone=await mobile.newPage();await phone.goto(base);
  check(!(await phone.locator('#navigation').isVisible()),'mobile nav starts closed');
  await phone.locator('#menu').tap();check(await phone.locator('#navigation').isVisible(),'hamburger opens mobile nav');
  const mobileServices=phone.locator('nav .nav-item').filter({has:phone.locator('a.nav-link[href="services.html"]')});
  await mobileServices.locator('.nav-toggle').tap();check(await mobileServices.locator('.nav-dropdown').isVisible(),'mobile tap opens services');
  await mobileServices.locator('.nav-toggle').tap();check(!(await mobileServices.locator('.nav-dropdown').isVisible()),'second mobile tap closes services');
- await mobileServices.locator('.nav-toggle').tap();await mobileServices.locator('a[href="services.html#catalog"]').tap();await phone.waitForURL('**/services.html#catalog');
- check(await phone.locator('#catalog').isVisible(),'mobile menu link routes to services anchor');
+ await mobileServices.locator('.nav-toggle').tap();const [phoneDetail]=await Promise.all([mobile.waitForEvent('page'),mobileServices.locator('a[href="services.html#catalog"]').tap()]);await phoneDetail.waitForURL('**/services.html#catalog');check(await phoneDetail.locator('#catalog').isVisible()&&phone.url()===base,'mobile menu link opens detail in new tab');await phoneDetail.close();
  check(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile page has no horizontal overflow');
+ // Screenshot only the public, untouched preview, before synthetic form tests.
+ screenshotMode=true;await page.setViewportSize({width:1440,height:900});await page.goto(base);await page.screenshot({path:path.join(shots,'desktop-home.png')});await services.hover();await page.screenshot({path:path.join(shots,'desktop-services-hover.png')});await page.mouse.move(5,5);await page.locator('#portfolio').scrollIntoViewIfNeeded();await page.waitForTimeout(400);await page.locator('#portfolio').screenshot({path:path.join(shots,'desktop-video-previews.png')});
+ await phone.goto(base);await phone.screenshot({path:path.join(shots,'mobile-home.png')});await phone.locator('#menu').tap();await mobileServices.locator('.nav-toggle').tap();await phone.screenshot({path:path.join(shots,'mobile-menu.png')});
+ screenshotMode=false;await page.setViewportSize({width:1024,height:768});await page.goto(base);check(await page.locator('#navigation').isVisible()&&await page.locator('#menu').isHidden(),'compact desktop navigation remains horizontal at 1024px');check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'compact desktop has no horizontal overflow');
+ await page.setViewportSize({width:1440,height:900});
  for(const scenario of ['match','mismatch','timeout']){
   mode=scenario;await page.goto(base+'billing.html');await page.locator('[data-billing-enquiry]').click();
   await page.locator('input[name=person]').fill('Synthetic QA');
@@ -86,7 +99,7 @@ async function run(){
  }
  check(posts.length===3&&posts.every(p=>p.name==='Synthetic QA'&&p.email==='synthetic@example.invalid'&&p.consent===true),'only three synthetic intercepted submissions');
  check(errors.length===0,'no uncaught browser JS errors: '+errors.join(';'));
- console.log('BROWSER QA:',checks,'assertions passed; all external network requests intercepted.');
+ console.log('BROWSER QA:',checks,'assertions passed; all browser external network requests intercepted; actual public thumbnail GETs only for screenshots.');
  }finally{await browser.close();server.close()}
 }
 run().catch(error=>{console.error(error);server.close();process.exitCode=1});
