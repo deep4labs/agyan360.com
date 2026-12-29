@@ -1,0 +1,30 @@
+name: Draft website browser QA
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '*.html'
+      - '*.css'
+      - '*.js'
+      - 'sitemap.xml'
+      - 'tests/site-browser-qa.cjs'
+      - '.github/workflows/website-browser-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'staging/mentor-navigation-and-video'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated test dependencies
+        run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test local preview only (external requests mocked)
+        run: node tests/site-browser-qa.cjs

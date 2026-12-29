@@ -1,0 +1,92 @@
+'use strict';
+const assert=require('node:assert/strict');
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.xml':'application/xml'};
+const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;if(!pathname.startsWith('/agyan360.com/')){res.writeHead(404);return res.end()}const rel=pathname.slice('/agyan360.com/'.length)||'index.html';const filename=path.resolve(root,rel);if(!filename.startsWith(root+path.sep)||!fs.existsSync(filename)||!fs.statSync(filename).isFile()){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(filename)]||'application/octet-stream'});fs.createReadStream(filename).pipe(res)});
+const videoIds=['Sg5fmJ_CFdw','HUd52MZUnUk','OEFj7PTYZuY','eNs0mWO1qos'];
+let checks=0;
+function check(cond,msg){assert.ok(cond,msg);checks++;console.log('PASS',msg)}
+async function run(){
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port+'/agyan360.com/';
+ const browser=await chromium.launch({headless:true});
+ try{
+ const desktop=await browser.newContext({viewport:{width:1440,height:900}});
+ const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+ const errors=[],posts=[],thumbRequests=[];
+ let mode='match';
+ for(const ctx of [desktop,mobile]){
+  await ctx.route('**/*',async route=>{const request=route.request(),u=new URL(request.url());if(u.origin===new URL(base).origin)return route.continue();
+   if(u.hostname==='i.ytimg.com'){const id=u.pathname.split('/')[2];thumbRequests.push(u.pathname);if(!videoIds.includes(id))return route.abort();
+    if(id===videoIds[0])return route.abort();
+    return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#25332E"/></svg>'})}
+   if(u.hostname==='script.google.com'){if(request.method()==='POST'){posts.push(JSON.parse(request.postData()));return route.fulfill({status:200,body:'synthetic mock only'})}
+    const callback=u.searchParams.get('callback'),id=u.searchParams.get('id');if(mode==='timeout')return route.fulfill({status:200,contentType:'text/javascript',body:'/* no callback: simulate receipt timeout */'});
+    return route.fulfill({status:200,contentType:'text/javascript',body:callback+'('+JSON.stringify({ok:true,requestId:mode==='match'?id:'synthetic-mismatch'})+');'})}
+   return route.abort();
+  });
+  ctx.on('page',page=>page.on('pageerror',error=>errors.push(error.message)));
+ }
+ const page=await desktop.newPage();page.setDefaultTimeout(8000);
+ await page.goto(base);
+ check(await page.locator('#navigation').isVisible(),'desktop navigation visible');
+ const services=page.locator('nav .nav-item').filter({has:page.locator('a.nav-link[href="services.html"]')});
+ const billing=page.locator('nav .nav-item').filter({has:page.locator('a.nav-link[href="billing.html"]')});
+ await services.hover();check(await services.locator('.nav-dropdown').isVisible(),'desktop hover opens Services');
+ await billing.hover();check(await billing.locator('.nav-dropdown').isVisible()&&!(await services.locator('.nav-dropdown').isVisible()),'moving hover changes dropdown');
+ await page.mouse.move(5,5);await services.locator('.nav-link').focus();check(await services.locator('.nav-dropdown').isVisible(),'keyboard focus opens menu');
+ await page.keyboard.press('Tab');check(await services.locator('.nav-toggle').evaluate(e=>document.activeElement===e),'keyboard reaches dropdown toggle');
+ await page.keyboard.press('Escape');check(!(await services.locator('.nav-dropdown').isVisible()),'Escape closes focused dropdown');
+ await page.locator('nav a.nav-link[href="billing.html"]').click();await page.waitForURL('**/billing.html');
+ check(await page.locator('#billing').isVisible(),'click opens distinct Billing page');
+ await page.locator('[data-billing-enquiry]').click();check(await page.locator('#service').inputValue()==='Invoicing & Billing','Billing demo preselects correct enquiry');
+ await page.locator('#language').click();check(await page.locator('html').getAttribute('lang')==='hi','Hindi language toggle');
+ await page.reload();check(await page.locator('html').getAttribute('lang')==='hi','language preference survives reload');
+ await page.locator('#language').click();
+ const pages=['index.html','services.html','industries.html','billing.html','portfolio.html','pricing.html','about.html','contact.html'];
+ for(const name of pages){const response=await page.goto(base+name);check(response.ok()&&await page.locator('h1').count()===1,name+' loads with a distinct single H1');check(await page.locator('#enquiry').isVisible(),name+' has enquiry form');check((await page.locator('link[rel="canonical"]').getAttribute('href'))==='https://deep4labs.github.io/agyan360.com/'+(name==='index.html'?'':name),name+' canonical URL')}
+ for(const [hash,target] of [['services','services.html'],['industries','industries.html'],['pricing','pricing.html'],['portfolio','portfolio.html']]){await page.goto(base+'index.html#'+hash);await page.waitForURL('**/'+target+'#'+hash);check(page.url().endsWith(target+'#'+hash),'legacy #'+hash+' route maps correctly')}
+ await page.goto(base+'portfolio.html');
+ const gallery=page.locator('#gallery');
+ await gallery.locator('.video-preview img').last().scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>document.querySelector('.video-preview.thumbnail-failed'));
+ check(await gallery.locator('.video-preview').count()===4,'four existing demo cards rendered');
+ check(await gallery.locator('.thumbnail-failed .video-fallback').isVisible(),'thumbnail failure shows visible fallback');
+ check(thumbRequests.some(x=>x.includes(videoIds[0]+'/hqdefault.jpg'))&&thumbRequests.some(x=>x.includes(videoIds[0]+'/mqdefault.jpg')),'thumbnail failure retries alternate quality');
+ const good=gallery.locator('.video-preview').filter({has:page.locator('img[src*="'+videoIds[1]+'"]')});await good.scrollIntoViewIfNeeded();
+ await page.waitForFunction(id=>{const img=document.querySelector('img[src*="'+id+'"]');return img?.naturalWidth===480},videoIds[1]);
+ check(await good.locator('img').isVisible(),'successful preview image visible');
+ await gallery.locator('[data-demo="0"]').click();
+ check(await page.locator('dialog[open]').isVisible(),'demo opens dialog');
+ check(await page.locator('dialog a[href="https://www.youtube.com/watch?v='+videoIds[0]+'"]').isVisible(),'direct YouTube link available after embed/thumb failure');
+ await page.locator('#close').click();
+ const phone=await mobile.newPage();await phone.goto(base);
+ check(!(await phone.locator('#navigation').isVisible()),'mobile nav starts closed');
+ await phone.locator('#menu').tap();check(await phone.locator('#navigation').isVisible(),'hamburger opens mobile nav');
+ const mobileServices=phone.locator('nav .nav-item').filter({has:phone.locator('a.nav-link[href="services.html"]')});
+ await mobileServices.locator('.nav-toggle').tap();check(await mobileServices.locator('.nav-dropdown').isVisible(),'mobile tap opens services');
+ await mobileServices.locator('.nav-toggle').tap();check(!(await mobileServices.locator('.nav-dropdown').isVisible()),'second mobile tap closes services');
+ await mobileServices.locator('.nav-toggle').tap();await mobileServices.locator('a[href="services.html#catalog"]').tap();await phone.waitForURL('**/services.html#catalog');
+ check(await phone.locator('#catalog').isVisible(),'mobile menu link routes to services anchor');
+ check(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile page has no horizontal overflow');
+ for(const scenario of ['match','mismatch','timeout']){
+  mode=scenario;await page.goto(base+'billing.html');await page.locator('[data-billing-enquiry]').click();
+  await page.locator('input[name=person]').fill('Synthetic QA');
+  await page.locator('input[name=phone]').fill('9999999999');
+  await page.locator('input[name=email]').fill('synthetic@example.invalid');
+  await page.locator('select[name=industry]').selectOption('Other');
+  await page.locator('input[name=consent]').check();
+  await page.locator('button[value=direct]').click();
+  if(scenario==='match'){await page.waitForURL('**/thank-you.html');check(page.url()===base+'thank-you.html','matching receipt redirects to relative thank-you')}
+  else{await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('Receipt could not be confirmed.'),null,{timeout:45000});check(page.url().includes('billing.html')&&!page.url().includes('thank-you'),'mock '+scenario+' remains on form, no false confirmation')}
+ }
+ check(posts.length===3&&posts.every(p=>p.name==='Synthetic QA'&&p.email==='synthetic@example.invalid'&&p.consent===true),'only three synthetic intercepted submissions');
+ check(errors.length===0,'no uncaught browser JS errors: '+errors.join(';'));
+ console.log('BROWSER QA:',checks,'assertions passed; all external network requests intercepted.');
+ }finally{await browser.close();server.close()}
+}
+run().catch(error=>{console.error(error);server.close();process.exitCode=1});
