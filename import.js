@@ -1,9 +1,10 @@
-const catalogue=[...document.querySelectorAll('.catalog-grid article')]
+const catalogue=[...document.querySelectorAll('#catalog .catalog-grid article')]
 const categories=['Voice & assistants','Business systems','Operations','Content & training','All services']
 const grouping=[0,0,0,1,1,1,2,2,3,3,3,3]
 const filters=document.createElement('div')
 filters.className='filters'
-$('.catalog-grid').before(filters)
+const catalogGrid=$('#catalog .catalog-grid')
+if(catalogGrid)catalogGrid.before(filters)
 function filterCatalogue(i){
  catalogue.forEach((el,j)=>el.hidden=i!==4&&grouping[j]!==i)
  Array.from(filters.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -14,20 +15,20 @@ categories.forEach((name,i)=>{
  b.onclick=()=>filterCatalogue(i)
  filters.append(b)
 })
-filterCatalogue(0)
+filterCatalogue(4)
 const extra=document.createElement('optgroup')
 extra.label='Service catalogue'
 select.append(extra)
-catalogue.forEach(el=>{
- const title=el.querySelector('h3').textContent
- extra.append(new Option(title,title))
- el.querySelector('a').onclick=event=>goToEnquiry(event,'demo',title)
-})
+const catalogueOptions=['AI Voice Agents','WhatsApp Assistants','Personal AI Agents','CRM Automation','ERP & Integrations','Invoicing & Billing','Document & Data Workflows','Support & HR Workflows','Faceless Channels','AI Ads, Reels & Videos','Content Operations','Masterclasses & Training']
+for(const title of catalogueOptions)extra.append(new Option(title,title))
+catalogue.forEach(el=>{const title=el.querySelector('h3').textContent;el.querySelector('a').onclick=event=>goToEnquiry(event,'demo',title)})
 extra.append(new Option('Business Workflow Automation','Business Workflow Automation'))
-$('#workflow').onclick=event=>goToEnquiry(event,'call','Business Workflow Automation')
+if($('#workflow'))$('#workflow').onclick=event=>goToEnquiry(event,'call','Business Workflow Automation')
+const billingEnquiry=$('[data-billing-enquiry]');if(billingEnquiry)billingEnquiry.onclick=event=>goToEnquiry(event,'demo','Invoicing & Billing')
 for(const label of ['Restaurant QR Ordering','School Admission Assistant'])extra.append(new Option(label,label))
 const taskInputs=['taskCount','taskMinutes','workDays','autoPercent'].map(id=>$('#'+id))
 function refreshTime(){
+ if(taskInputs.some(el=>!el))return
  const [count,mins,days,percent]=taskInputs.map(el=>el.valueAsNumber)
  const amount=count*mins*days*percent/100
  const valid=taskInputs.every(el=>el.value!==''&&el.validity.valid)&&Number.isFinite(amount)
@@ -35,7 +36,7 @@ function refreshTime(){
  $('#hoursSaved').textContent=valid?(amount/60).toFixed(1)+(hindi?' घंटे':' hrs'):'—'
  $('#minutesSaved').textContent=valid?Math.round(amount).toLocaleString('en-IN')+(hindi?' मिनट प्रति माह':' minutes per month'):(hindi?'सही संख्या भरें। महीने में 1 से 31 दिन तक चुनें।':'Enter valid numbers and 1 to 31 working days.')
 }
-taskInputs.forEach(el=>el.oninput=refreshTime)
+taskInputs.forEach(el=>{if(el)el.oninput=refreshTime})
 document.addEventListener('click',e=>{
  const trigger=e.target.closest('[data-demo]')
  if(!trigger)return
@@ -102,9 +103,9 @@ $('#language').onclick=()=>{
  setLanguage(!hindi)
  try{localStorage.setItem('agyan360-language',hindi?'hi':'en')}catch{}
 }
-for(const el of [$('#gallery'),$('#detail'),$('#status')])new MutationObserver(()=>{if(hindi)renderLanguage(el)}).observe(el,{childList:true})
+for(const el of [$('#gallery'),$('#detail'),$('#status')].filter(Boolean))new MutationObserver(()=>{if(hindi)renderLanguage(el)}).observe(el,{childList:true})
 refreshTime()
-if(location.hash==='#demo-videos')$('#portfolio').scrollIntoView()
+if(location.hash==='#demo-videos')$('#portfolio')?.scrollIntoView()
 
 Object.assign(dictionary,{
  'An AI voice receptionist for 24/7 call handling, FAQs, lead qualification, appointment requests and call summaries.':'AI रिसेप्शनिस्ट दिन-रात कॉल संभालता है, आम सवालों के जवाब देता है और अपॉइंटमेंट की रिक्वेस्ट व बातचीत का सार दर्ज करता है।',
@@ -120,6 +121,7 @@ Object.assign(dictionary,{
  'Request a free demo, consultation or quote. Use the form, WhatsApp or email and we’ll confirm the next step with you.':'फ्री डेमो, सलाह या कोटेशन के लिए फॉर्म, WhatsApp या ईमेल से अपनी जरूरत भेजें। हम आपसे संपर्क करेंगे।'
 })
 Object.assign(dictionary,{
+ 'Billing':'बिलिंग','Home':'होम','Portfolio':'पोर्टफोलियो','Invoicing & Billing':'इनवॉइस और बिलिंग','All services':'सभी सेवाएँ','Invoice demo':'इनवॉइस डेमो','Project pricing':'प्रोजेक्ट की कीमत','Watch demo on YouTube':'YouTube पर डेमो देखें',
  'Phone':'फोन','Send enquiry':'पूछताछ भेजें',
  'For direct enquiries, enter your phone and industry. We save your details in Google Sheets to follow up.':'फॉर्म से सीधे भेजने के लिए फोन और इंडस्ट्री भरें। आपसे संपर्क करने के लिए हम जानकारी Google Sheets में सेव करते हैं।'
 })

@@ -14,7 +14,7 @@ const plans=[
 ]
 const modal=$('dialog'), form=$('#enquiry'),select=$('#service')
 services.forEach(([key,name,title],i)=>{
- $('.strip').insertAdjacentHTML('beforeend','<button data-index="'+i+'" aria-haspopup="dialog">'+icon(key)+name+'</button>')
+ $('.strip')?.insertAdjacentHTML('beforeend','<button data-index="'+i+'" aria-haspopup="dialog">'+icon(key)+name+'</button>')
  select.add(new Option(title,title))
 })
 function openItem(i,work){
@@ -29,19 +29,20 @@ modal.onclick=e=>{if(e.target===modal && !e.target.closest('#detail')){const r=m
 document.addEventListener('click',e=>{const item=e.target.closest('[data-index]');if(item)openItem(+item.dataset.index,!!item.closest('#gallery'))})
 function toggle(a,b,v){$(a).setAttribute('aria-pressed',!v);$(b).setAttribute('aria-pressed',v)}
 function showDemos(v){
+ if(!$('#gallery'))return
  toggle('#creative','#demos',v)
- $('#gallery').innerHTML=v?demos.map(([id,title,hi,type],i)=>'<button data-demo="'+i+'" class="tile demo d'+i+'"><div class="pic">'+icon('play')+'</div><b>'+title+'</b><span>'+type+'</span></button>').join(''):services.map((s,i)=>'<button class="tile" data-index="'+i+'" aria-haspopup="dialog"><div class="pic"><img src="project-'+i+'.webp" alt=""></div><b>'+s[5]+'</b><span>'+s[6]+'</span></button>').join('')
+ $('#gallery').innerHTML=v?demos.map(([id,title,hi,type],i)=>'<button data-demo="'+i+'" class="tile demo"><div class="pic video-preview" data-video-id="'+id+'"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" loading="lazy" alt="'+title+' video preview">'+icon('play')+'<span class="video-fallback">Watch demo on YouTube</span></div><b>'+title+'</b><span>'+type+'</span></button>').join(''):services.map((s,i)=>'<button class="tile" data-index="'+i+'" aria-haspopup="dialog"><div class="pic"><img src="project-'+i+'.webp" alt=""></div><b>'+s[5]+'</b><span>'+s[6]+'</span></button>').join('')
 }
-showDemos(true)
-$('#creative').onclick=()=>showDemos(false)
-$('#demos').onclick=()=>showDemos(true)
+showDemos(new URLSearchParams(location.search).get('view')!=='creative')
+if($('#creative'))$('#creative').onclick=()=>showDemos(false)
+if($('#demos'))$('#demos').onclick=()=>showDemos(true)
 plans.forEach(([name,amount,who,items],i)=>{
  const option=name+' · ₹'+amount
  select.add(new Option(option,option))
  const card=document.createElement('article')
  card.innerHTML='<h3>'+name+'</h3><strong>₹'+amount+'</strong><p>'+who+'</p><ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul><a href="#contact" class="btn '+(i===1?'main':'outline')+'">Get a '+name+' quote</a>'
  card.querySelector('a').onclick=event=>goToEnquiry(event,'quote',option)
- $('.plans').append(card)
+ $('.plans')?.append(card)
 })
 let requestType='call'
 const statusEl=$('#status'),draft=$('#draft'),date=form.elements.date
@@ -117,9 +118,5 @@ form.onsubmit=async e=>{
 
 function menu(on){$('nav').classList.toggle('show',on);$('#menu').setAttribute('aria-expanded',on)}
 $('#menu').onclick=()=>menu(!$('nav').classList.contains('show'))
-document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)})
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,nav'))menu(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('show')){menu(false);$('#menu').focus()}})
-const links=Array.from(document.querySelectorAll('nav a'))
-function mark(){const current=[...document.querySelectorAll('main>section')].filter(el=>el.getBoundingClientRect().top<innerHeight*.33).pop()
- links.forEach(a=>{const on=a.hash==='#'+current?.id;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
-window.addEventListener('scroll',mark,{passive:true});mark()
