@@ -44,6 +44,7 @@ const sendDirect = (() => {
    business:industry==='Healthcare / Clinic'?'Clinic / Doctor':industry==='School / Education'?'School':'Other business',
    industry,interest:serviceCategory(select.value),
    message:[{demo:'Demo',call:'Consultation',quote:'Quote'}[requestType]+' | '+select.value,
+     ...intentDetails(),
      !date.disabled&&date.value?'Preferred time: '+date.value.replace('T',' ')+' IST':'',el.brief.value.trim()].filter(Boolean).join('\n'),
    consent:true,website:''
   }

@@ -14,7 +14,7 @@ const plans=[
 ]
 const modal=$('dialog'), form=$('#enquiry'),select=$('#service')
 services.forEach(([key,name,title],i)=>{
- $('.strip').insertAdjacentHTML('beforeend','<button data-index="'+i+'" aria-haspopup="dialog">'+icon(key)+name+'</button>')
+ $('.strip')?.insertAdjacentHTML('beforeend','<button data-index="'+i+'" aria-haspopup="dialog">'+icon(key)+name+'</button>')
  select.add(new Option(title,title))
 })
 function openItem(i,work){
@@ -29,23 +29,38 @@ modal.onclick=e=>{if(e.target===modal && !e.target.closest('#detail')){const r=m
 document.addEventListener('click',e=>{const item=e.target.closest('[data-index]');if(item)openItem(+item.dataset.index,!!item.closest('#gallery'))})
 function toggle(a,b,v){$(a).setAttribute('aria-pressed',!v);$(b).setAttribute('aria-pressed',v)}
 function showDemos(v){
+ if(!$('#gallery'))return
  toggle('#creative','#demos',v)
- $('#gallery').innerHTML=v?demos.map(([id,title,hi,type],i)=>'<button data-demo="'+i+'" class="tile demo d'+i+'"><div class="pic">'+icon('play')+'</div><b>'+title+'</b><span>'+type+'</span></button>').join(''):services.map((s,i)=>'<button class="tile" data-index="'+i+'" aria-haspopup="dialog"><div class="pic"><img src="project-'+i+'.webp" alt=""></div><b>'+s[5]+'</b><span>'+s[6]+'</span></button>').join('')
+ $('#gallery').innerHTML=v?demos.map(([id,title,hi,type],i)=>'<a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener" data-demo="'+i+'" class="tile demo"><div class="pic video-preview" data-video-id="'+id+'"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" loading="lazy" alt="'+title+' video preview">'+icon('play')+'<span class="video-fallback">Watch demo on YouTube</span></div><b>'+title+'</b><span>'+type+'</span></a>').join(''):services.map((s,i)=>'<button class="tile" data-index="'+i+'" aria-haspopup="dialog"><div class="pic"><img src="project-'+i+'.webp" alt=""></div><b>'+s[5]+'</b><span>'+s[6]+'</span></button>').join('')
 }
-showDemos(true)
-$('#creative').onclick=()=>showDemos(false)
-$('#demos').onclick=()=>showDemos(true)
+showDemos(new URLSearchParams(location.search).get('view')!=='creative')
+if($('#creative'))$('#creative').onclick=()=>showDemos(false)
+if($('#demos'))$('#demos').onclick=()=>showDemos(true)
 plans.forEach(([name,amount,who,items],i)=>{
  const option=name+' · ₹'+amount
  select.add(new Option(option,option))
  const card=document.createElement('article')
  card.innerHTML='<h3>'+name+'</h3><strong>₹'+amount+'</strong><p>'+who+'</p><ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul><a href="#contact" class="btn '+(i===1?'main':'outline')+'">Get a '+name+' quote</a>'
  card.querySelector('a').onclick=event=>goToEnquiry(event,'quote',option)
- $('.plans').append(card)
+ $('.plans')?.append(card)
 })
 let requestType='call'
 const statusEl=$('#status'),draft=$('#draft'),date=form.elements.date
 const ask=(en,hi)=>document.documentElement.lang==='hi'?hi:en
+const intentCopy={
+ call:{title:['Request a free consultation','मुफ़्त सलाह के लिए अनुरोध'],desc:['Tell us what you would like to discuss and choose a convenient time.','अपनी ज़रूरत बताएं और सुविधाजनक समय चुनें।'],service:['Service or package (optional)','सेवा या पैकेज (वैकल्पिक)'],when:['Preferred call time (IST) · optional','कॉल का पसंदीदा समय (IST) · वैकल्पिक'],brief:['What would you like to discuss?','आप किस बारे में बात करना चाहते हैं?'],placeholder:['Your question or business challenge','अपना सवाल या बिज़नेस की समस्या लिखें'],cta:['Request free call','फ्री कॉल का अनुरोध करें']},
+ demo:{title:['Book a product demo','प्रोडक्ट डेमो का अनुरोध'],desc:['Choose the solution you want to see and how you prefer to view the demo.','जिस समाधान का डेमो चाहिए और डेमो का तरीका चुनें।'],service:['Which solution would you like to see?','कौन-सा समाधान देखना चाहते हैं?'],when:['Preferred demo time (IST) · optional','डेमो का पसंदीदा समय (IST) · वैकल्पिक'],brief:['What should we demonstrate?','डेमो में आप क्या देखना चाहते हैं?'],placeholder:['Example: appointment booking, invoice generation or workflow automation','उदाहरण: अपॉइंटमेंट, इनवॉइस या वर्कफ़्लो'],cta:['Request demo','डेमो का अनुरोध करें']},
+ quote:{title:['Request a project quote','प्रोजेक्ट का कोटेशन मांगें'],desc:['Describe the scope, approximate budget and delivery timeline. We’ll confirm pricing separately.','काम, अनुमानित बजट और समयसीमा बताएं। कीमत अलग से तय होगी।'],service:['Service or project type','सेवा या प्रोजेक्ट का प्रकार'],when:['Preferred call time (IST) · optional','कॉल का पसंदीदा समय (IST) · वैकल्पिक'],brief:['Describe your project requirements','अपने प्रोजेक्ट की ज़रूरतें बताएं'],placeholder:['Deliverables, integrations, expected outcome and special requirements','डिलीवरी, इंटीग्रेशन और अपेक्षित परिणाम'],cta:['Request quote','कोटेशन का अनुरोध करें']}
+}
+function renderIntent(){
+ const copy=intentCopy[requestType];form.dataset.intent=requestType;
+ for(const [id,field] of [['intentTitle','title'],['intentDesc','desc'],['serviceLabel','service'],['whenLabel','when'],['briefLabel','brief'],['directSubmit','cta']]){const el=$('#'+id);if(el)el.textContent=ask(...copy[field])}
+ form.elements.brief.placeholder=ask(...copy.placeholder)
+ for(const [id,active] of [['demoOptions',requestType==='demo'],['quoteOptions',requestType==='quote']]){const block=$('#'+id);if(block){block.hidden=!active;block.querySelectorAll('select').forEach(el=>el.disabled=!active)}}
+}
+function intentDetails(){
+ return [['demoFormat','Demo format','डेमो का तरीका'],['budget','Budget','बजट'],['timeline','Timeline','समयसीमा']].flatMap(([name,en,hi])=>{const field=form.elements[name];return field&&!field.disabled&&field.value?[ask(en,hi)+': '+field.value]:[]})
+}
 function updateHint(){
  draft.hidden=true
  draft.value=''
@@ -57,9 +72,11 @@ function choose(type,choice){
  for(const id of ['call','demo','quote'])$('#'+id).setAttribute('aria-pressed',String(type===id))
  $('#when').hidden=date.disabled=type==='quote'
  if(choice!==undefined)select.value=choice
+ renderIntent()
  updateHint()
 }
 for(const type of ['call','demo','quote'])$('#'+type).onclick=()=>choose(type)
+renderIntent()
 function goToEnquiry(event,type,choice){
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
  event.preventDefault()
@@ -69,7 +86,7 @@ function goToEnquiry(event,type,choice){
  form.scrollIntoView({block:'start',behavior:'instant'})
  form.focus({preventScroll:true})
 }
-document.querySelectorAll('header .btn,.intro .main').forEach(a=>a.onclick=event=>goToEnquiry(event,'call','Help me choose'))
+document.querySelectorAll('.intro .main').forEach(a=>a.onclick=event=>goToEnquiry(event,'call','Help me choose'))
 function minDate(){date.min=new Date(Date.now()+331*60000).toISOString().slice(0,16)}
 minDate();date.onfocus=minDate
 const phone=form.elements.phone
@@ -92,6 +109,7 @@ form.onsubmit=async e=>{
  const msg=[ask('Hello अGyan360, I’m '+client+'. I’d like '+intent+'.','नमस्ते अGyan360, मेरा नाम '+client+' है। मुझे '+intent+' चाहिए।'),
  ask('Interest: ','सेवा: ')+select.selectedOptions[0].textContent,
  ...['phone','email','industry'].map(key=>form.elements[key].value.trim()?key+': '+form.elements[key].value.trim():''),
+ ...intentDetails(),
  !date.disabled&&date.value?ask('Preferred time: ','पसंदीदा समय: ')+date.value.replace('T',' ')+' IST':'',form.elements.brief.value.trim()].filter(Boolean).join('\n')
  updateHint()
  if(channel==='copy'){
@@ -117,9 +135,5 @@ form.onsubmit=async e=>{
 
 function menu(on){$('nav').classList.toggle('show',on);$('#menu').setAttribute('aria-expanded',on)}
 $('#menu').onclick=()=>menu(!$('nav').classList.contains('show'))
-document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)})
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,nav'))menu(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('show')){menu(false);$('#menu').focus()}})
-const links=Array.from(document.querySelectorAll('nav a'))
-function mark(){const current=[...document.querySelectorAll('main>section')].filter(el=>el.getBoundingClientRect().top<innerHeight*.33).pop()
- links.forEach(a=>{const on=a.hash==='#'+current?.id;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
-window.addEventListener('scroll',mark,{passive:true});mark()
