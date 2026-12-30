@@ -8,6 +8,8 @@ const root=path.resolve(__dirname,'..');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.xml':'application/xml'};
 const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;if(!pathname.startsWith('/agyan360.com/')){res.writeHead(404);return res.end()}const rel=pathname.slice('/agyan360.com/'.length)||'index.html';const filename=path.resolve(root,rel);if(!filename.startsWith(root+path.sep)||!fs.existsSync(filename)||!fs.statSync(filename).isFile()){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(filename)]||'application/octet-stream'});fs.createReadStream(filename).pipe(res)});
 const videoIds=['Sg5fmJ_CFdw','HUd52MZUnUk','OEFj7PTYZuY','eNs0mWO1qos'];
+const additionalVideoIds=["WMUfi80_OTg","DNJ2aISxTj0","N8M1_7oeUo8","5o9dYY9yh7w"];
+const allVideoIds=[...videoIds,...additionalVideoIds];
 let checks=0;
 function check(cond,msg){assert.ok(cond,msg);checks++;console.log('PASS',msg)}
 async function run(){
@@ -20,12 +22,12 @@ async function run(){
  const errors=[],posts=[],thumbRequests=[],videoOpens=[];
  const realThumbs=new Map();let screenshotMode=false;
  const shots=path.join(root,'qa-screenshots');fs.mkdirSync(shots,{recursive:true});
- for(const id of videoIds){try{const r=await fetch('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',{signal:AbortSignal.timeout(10000)});const data=Buffer.from(await r.arrayBuffer());if(r.ok&&r.headers.get('content-type')?.includes('image/jpeg')&&data.length>3000)realThumbs.set(id,data)}catch{} }
- console.log('Actual JPEGs for screenshots:',realThumbs.size,'of',videoIds.length);
+ for(const id of allVideoIds){try{const r=await fetch('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',{signal:AbortSignal.timeout(10000)});const data=Buffer.from(await r.arrayBuffer());if(r.ok&&r.headers.get('content-type')?.includes('image/jpeg')&&data.length>3000)realThumbs.set(id,data)}catch{} }
+ console.log('Actual JPEGs for screenshots:',realThumbs.size,'of',allVideoIds.length);
  let mode='match';
  for(const ctx of [desktop,mobile]){
   await ctx.route('**/*',async route=>{const request=route.request(),u=new URL(request.url());if(u.origin===new URL(base).origin)return route.continue();
-   if(u.hostname==='i.ytimg.com'){const id=u.pathname.split('/')[2];thumbRequests.push(u.pathname);if(!videoIds.includes(id))return route.abort();
+   if(u.hostname==='i.ytimg.com'){const id=u.pathname.split('/')[2];thumbRequests.push(u.pathname);if(!allVideoIds.includes(id))return route.abort();
     if(screenshotMode&&realThumbs.has(id))return route.fulfill({status:200,contentType:'image/jpeg',body:realThumbs.get(id)});
     if(screenshotMode)return route.abort();
     if(id===videoIds[0])return route.abort();
@@ -64,6 +66,14 @@ async function run(){
  const pages=['index.html','services.html','industries.html','billing.html','portfolio.html','pricing.html','about.html','contact.html'];
  for(const name of pages){const response=await page.goto(base+name);check(response.ok()&&await page.locator('h1').count()===1,name+' loads with a distinct single H1');check(await page.locator('#enquiry').isVisible(),name+' has enquiry form');check((await page.locator('link[rel="canonical"]').getAttribute('href'))==='https://deep4labs.github.io/agyan360.com/'+(name==='index.html'?'':name),name+' canonical URL')}
  for(const hash of ['services','industries','pricing','portfolio']){await page.goto(base+'index.html#'+hash);check(page.url().endsWith('index.html#'+hash)&&await page.locator('#'+hash).isVisible(),'original home #'+hash+' anchor preserved')}
+ for(const path of ['index.html','industries.html']){
+  await page.goto(base+path);const clinic=page.locator('#industries .casegrid article').filter({hasText:'For Clinics & Doctors'}), school=page.locator('#industries .casegrid article').filter({hasText:'For Schools'});
+  for(const [card,id] of [[clinic,videoIds[0]],[school,videoIds[3]]]){const link=card.locator('a.industry-tile');check(await link.count()===1&&await link.getAttribute('href')==='https://www.youtube.com/watch?v='+id&&await link.getAttribute('target')==='_blank'&&(await link.getAttribute('rel')).includes('noopener'),path+' industry matching YouTube card '+id);check(await link.locator('.video-preview img').count()===1,path+' real thumbnail present '+id)}
+ }
+ for(const path of ['index.html','services.html']){
+  await page.goto(base+path);const matches=[["service-voice-agents","WMUfi80_OTg"],["service-crm-automation","eNs0mWO1qos"],["service-erp-integrations","OEFj7PTYZuY"],["service-invoicing-billing","HUd52MZUnUk"],["service-document-workflows","DNJ2aISxTj0"],["service-faceless-channels","N8M1_7oeUo8"],["service-ads-reels-videos","5o9dYY9yh7w"]];
+  for(const [service,id] of matches){const card=page.locator('#'+service+' a.service-tile');check(await card.count()===1&&await card.getAttribute('href')==='https://www.youtube.com/watch?v='+id&&await card.getAttribute('target')==='_blank'&&(await card.getAttribute('rel')).includes('noopener'),path+' relevant service video '+service);check(await card.locator('.video-preview img').count()===1,path+' service thumbnail '+id)}
+ }
  await page.goto(base+'portfolio.html');
  const gallery=page.locator('#gallery');
  await gallery.locator('.video-preview img').last().scrollIntoViewIfNeeded();
@@ -87,7 +97,7 @@ async function run(){
  await mobileServices.locator('.nav-toggle').tap();const [phoneDetail]=await Promise.all([mobile.waitForEvent('page'),mobileServices.locator('a[href="services.html#catalog"]').tap()]);await phoneDetail.waitForURL('**/services.html#catalog');check(await phoneDetail.locator('#catalog').isVisible()&&phone.url()===base,'mobile menu link opens detail in new tab');await phoneDetail.close();
  check(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile page has no horizontal overflow');
  // Screenshot only the public, untouched preview, before synthetic form tests.
- screenshotMode=true;await page.setViewportSize({width:1440,height:900});await page.goto(base);await page.screenshot({path:path.join(shots,'desktop-home.png')});await services.hover();await page.screenshot({path:path.join(shots,'desktop-services-hover.png')});await page.mouse.move(5,5);await page.locator('#portfolio').scrollIntoViewIfNeeded();await page.waitForTimeout(400);await page.locator('#portfolio').screenshot({path:path.join(shots,'desktop-video-previews.png')});
+ screenshotMode=true;await page.setViewportSize({width:1440,height:900});await page.goto(base);await page.screenshot({path:path.join(shots,'desktop-home.png')});await services.hover();await page.screenshot({path:path.join(shots,'desktop-services-hover.png')});await page.mouse.move(5,5);await page.locator('#portfolio').scrollIntoViewIfNeeded();await page.waitForTimeout(400);await page.locator('#portfolio').screenshot({path:path.join(shots,'desktop-video-previews.png')});await page.goto(base+'industries.html');await page.locator('.casegrid').screenshot({path:path.join(shots,'desktop-industry-demos.png')});await page.goto(base+'services.html');await page.locator('#service-voice-agents').screenshot({path:path.join(shots,'desktop-service-demo.png')});
  await phone.goto(base);await phone.screenshot({path:path.join(shots,'mobile-home.png')});await phone.locator('#menu').tap();await mobileServices.locator('.nav-toggle').tap();await phone.screenshot({path:path.join(shots,'mobile-menu.png')});
  screenshotMode=false;await page.setViewportSize({width:1024,height:768});await page.goto(base);check(await page.locator('#navigation').isVisible()&&await page.locator('#menu').isHidden(),'compact desktop navigation remains horizontal at 1024px');check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'compact desktop has no horizontal overflow');
  await page.setViewportSize({width:1440,height:900});

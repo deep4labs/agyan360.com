@@ -235,3 +235,17 @@ dialog::backdrop{background:#1d1d1f66;backdrop-filter:blur(6px)}
 }
 @media(max-width:365px){.intro h1{font-size:2.48rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Matching industry demo cards, using the existing verified YouTube videos. */
+.casegrid .industry-tile{display:block;width:100%;max-width:100%;margin-top:auto;padding-top:4px}
+.casegrid .industry-tile .pic{border-radius:14px;aspect-ratio:16/9}
+.casegrid .industry-tile b{font-size:1.12rem;margin:14px 0 4px;line-height:1.35}
+.casegrid .industry-tile>span{color:#0066cc;font-size:.92rem;font-weight:550}
+.casegrid .industry-tile:hover>span{text-decoration:underline}
+
+.catalog-grid .service-tile{display:block;width:100%;margin-top:auto;padding:4px 0 0}
+.catalog-grid .service-tile .pic{border-radius:12px;aspect-ratio:16/9}
+.catalog-grid .service-tile b{font-size:1rem;line-height:1.35;margin:12px 0 3px}
+.catalog-grid .service-tile>span{color:#0066cc;font-size:.88rem;font-weight:550}
+.catalog-grid .service-tile+.textlink{margin-top:14px}
+.catalog-grid .service-tile:hover>span{text-decoration:underline}
