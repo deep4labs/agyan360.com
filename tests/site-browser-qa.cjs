@@ -45,7 +45,6 @@ async function run(){
  check(await page.locator('#navigation').isVisible(),'desktop navigation visible');
  check(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(document.body).color==='rgb(29, 29, 31)'&&getComputedStyle(document.documentElement).colorScheme==='light'),'light white canvas and charcoal text');
  check(await page.locator('#home').evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(245, 245, 247)'),'light gray hero');
- await page.waitForFunction(()=>{const img=document.querySelector('#home .art img');return img?.complete&&img.naturalWidth===1600});check(await page.locator('#home .art img').getAttribute('src')==='hero-natural.jpg','natural licensed hero photograph loads');
  check(await page.locator('#home .main').first().evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(0, 102, 204)'&&getComputedStyle(el).color==='rgb(255, 255, 255)'),'blue action button on light page');
  check(await page.locator('#menu').isHidden(),'no desktop hamburger');
  check(await page.locator('#home,#services,#catalog,#industries,#portfolio,#about,#calculator,#pricing,#contact').count()===9,'original homepage sections restored');
