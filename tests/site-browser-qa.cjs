@@ -41,6 +41,9 @@ async function run(){
  const page=await desktop.newPage();page.setDefaultTimeout(8000);
  await page.goto(base);
  check(await page.locator('#navigation').isVisible(),'desktop navigation visible');
+ check(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(document.body).color==='rgb(29, 29, 31)'&&getComputedStyle(document.documentElement).colorScheme==='light'),'light white canvas and charcoal text');
+ check(await page.locator('#home').evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(245, 245, 247)'),'light gray hero');
+ check(await page.locator('#home .main').first().evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(0, 102, 204)'&&getComputedStyle(el).color==='rgb(255, 255, 255)'),'blue action button on light page');
  check(await page.locator('#menu').isHidden(),'no desktop hamburger');
  check(await page.locator('#home,#services,#catalog,#industries,#portfolio,#about,#calculator,#pricing,#contact').count()===9,'original homepage sections restored');
  check(await page.locator('#catalog .catalog-grid article').count()===12&&await page.locator('#catalog .catalog-grid article:visible').count()>=3,'existing twelve services retained and main catalogue visible');
@@ -76,6 +79,8 @@ async function run(){
  const phone=await mobile.newPage();await phone.goto(base);
  check(!(await phone.locator('#navigation').isVisible()),'mobile nav starts closed');
  await phone.locator('#menu').tap();check(await phone.locator('#navigation').isVisible(),'hamburger opens mobile nav');
+ check(await phone.locator('#navigation').evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)'),'mobile hamburger opens white navigation');
+ check(await phone.locator('#menu i').first().evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(29, 29, 31)'),'mobile hamburger icon has charcoal contrast');
  const mobileServices=phone.locator('nav .nav-item').filter({has:phone.locator('a.nav-link[href="services.html"]')});
  await mobileServices.locator('.nav-toggle').tap();check(await mobileServices.locator('.nav-dropdown').isVisible(),'mobile tap opens services');
  await mobileServices.locator('.nav-toggle').tap();check(!(await mobileServices.locator('.nav-dropdown').isVisible()),'second mobile tap closes services');

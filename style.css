@@ -147,3 +147,91 @@ a.tile{display:block}.tile.demo:focus-visible{outline-offset:7px}.tile.demo .pic
 @media(min-width:921px) and (max-width:1120px){.bar nav{gap:8px;font-size:.79rem}.bar .brand{font-size:1.2rem}.bar .brand img{width:30px}.nav-toggle{width:17px}.headeractions{gap:7px}.headeractions .small{min-width:85px;padding-inline:10px;font-size:.85rem}.nav-item{gap:0}}
 @media(max-width:920px){nav.show{display:grid;gap:1px;max-height:calc(100dvh - 70px);overflow:auto}.nav-item{display:grid;grid-template-columns:minmax(0,1fr) 48px;white-space:normal}.nav-link,.nav-toggle{min-height:44px}.nav-toggle{width:48px}.nav-dropdown,.services-menu .nav-dropdown{position:static;grid-column:1/-1;width:100%;min-width:0;max-width:none;grid-template-columns:1fr;padding:5px;box-shadow:none}.nav-dropdown a{min-height:44px;padding:12px}.services-menu .nav-dropdown a:last-child{grid-column:1}.page-intro{padding-top:45px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Apple-inspired light theme. Preserve brand, homepage structure, routes and all interactions. */
+:root{
+  color-scheme:light;--bg:#ffffff;--sub:#515154;--line:#d2d2d7;--blue:#0066cc;
+  --gradient:linear-gradient(110deg,#0071e3,#0066cc);color:#1d1d1f;
+  background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,"Noto Sans Devanagari",Arial,sans-serif;
+}
+body{background:#fff;color:#1d1d1f}
+header{background:rgba(255,255,255,.94);border-bottom:1px solid #e5e5e7;box-shadow:0 1px 0 #00000004}
+.brand{color:#1d1d1f}.brand span{color:#0066cc}.brand img{filter:brightness(.69) saturate(1.2)}
+nav{color:#1d1d1f}nav a:hover,nav a.on{color:#0066cc}
+nav a.on:after,.nav-link.on:after{background:#0071e3}
+.nav-toggle{color:#1d1d1f}
+.nav-dropdown{background:#fff;color:#1d1d1f;border:1px solid #d2d2d7;box-shadow:0 12px 32px #1d1d1f1a}
+.nav-dropdown a:hover,.nav-dropdown a:focus-visible{background:#f0f6ff;color:#0066cc}
+.services-menu .nav-dropdown a:last-child{color:#0066cc}
+#language{color:#0066cc}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#0071e3}
+.main,.main:hover{background:#0066cc;color:#fff;box-shadow:none}
+.main:hover{background:#0058b4;filter:none}
+.outline{border:1px solid #0066cc;background:transparent;color:#0066cc;box-shadow:none}
+.outline:hover{background:#edf5ff;border-color:#0066cc;color:#0058b4;filter:none}
+.btn:hover{filter:none;border-color:#0066cc}
+#home{background:#f5f5f7}
+.art{inset:7% 5% 7% auto;width:45%;max-width:650px;border-radius:28px;overflow:hidden;mask-image:none;box-shadow:0 12px 40px #1d1d1f12}
+.art img{filter:saturate(.84) brightness(1.12);object-position:49% 43%}
+.art:after{display:none}
+.intro h1{max-width:53%;font-size:clamp(3.4rem,5.25vw,5.5rem);line-height:1.06}
+.intro p{color:#515154;max-width:min(42vw,520px)}
+.eyebrow,.label,.category,.other b{color:#0066cc;letter-spacing:1.1px}
+.eyebrow svg{color:#0066cc;fill:#0066cc}.label:before{background:#0071e3}
+.grad{color:#0066cc;background:none}
+h1,h2,h3,.tile b,.steps b{color:#1d1d1f}
+#services{background:#fff;border-color:#e5e5e7}
+.strip button:nth-child(n) svg{color:#0066cc}
+.strip button:hover,.contact a:hover,footer a:hover{color:#0066cc}
+.shade{background:#f5f5f7;border-color:#e5e5e7}
+.toggle{background:#f5f5f7;border-color:#d2d2d7}
+.toggle button{color:#515154}
+.toggle button[aria-pressed=true]{background:#fff;color:#0066cc;box-shadow:0 1px 4px #00000012}
+.filters button{background:#fff;color:#1d1d1f;border-color:#d2d2d7}
+.filters button:hover,.filters button[aria-pressed=true]{background:#eaf4ff;border-color:#0066cc;color:#0058b4}
+.catalog-grid article,.catalog-grid article:nth-child(even),.casegrid article,.casegrid article+article,.calc,.info-tile,.plans article,form{
+  background:#fff;border:1px solid #d2d2d7;box-shadow:0 2px 9px #1d1d1f06;
+}
+.plans article:nth-child(2){background:#fff;border-color:#0071e3;box-shadow:0 6px 24px #0071e30c}
+.plans h3,.plans li:before{color:#0066cc}
+.steps article,.steps article:nth-child(even){border-color:#0071e3}
+.textlink,.info-card a:not(.btn),.consent a{color:#0066cc;text-decoration-color:#0066cc80}
+.textlink:hover,.policies a:hover,.info-card a:hover{color:#0058b4}
+.casegrid ul,.info ul,.policies{color:#515154}.casegrid li::marker,.info li::marker{color:#0066cc}
+input,select,textarea{background:#f5f5f7;border:1px solid #c8c8cd;color:#1d1d1f}
+select{background:#f5f5f7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M2 5l6 6 6-6' fill='none' stroke='%23424245'/%3E%3C/svg%3E") no-repeat right 15px center}
+input::placeholder,textarea::placeholder{color:#6e6e73}
+.calc input[type="range"],.consent input{accent-color:#0066cc}
+#autoValue,.calc strong{color:#0066cc}
+#draft,#status{color:#1d1d1f}
+#enquiry:focus{outline-color:#0071e3}
+footer .brand{color:#1d1d1f}
+dialog{background:#fff;color:#1d1d1f;border-color:#d2d2d7;box-shadow:0 20px 80px #1d1d1f26}
+dialog::backdrop{background:#1d1d1f66;backdrop-filter:blur(6px)}
+#detail .scope{color:#515154}
+#close{background:#f5f5f7;color:#1d1d1f;box-shadow:0 0 0 1px #d2d2d7}
+.info-hero{background:#f5f5f7}.info-card .policy-note{background:#f5f5f7}
+.demo .pic.video-preview{background:#e9edf2}.video-preview svg{background:#1d1d1fcc;color:#fff}
+.video-preview .video-fallback{background:#fff;color:#0066cc;border:1px solid #d2d2d7;border-radius:5px}
+@media(min-width:721px) and (max-width:1100px){
+  .intro h1{font-size:clamp(2.8rem,5.2vw,4.4rem);max-width:53%}
+  .art{right:4%;width:43%;border-radius:22px}
+}
+@media(max-width:920px){
+  nav,nav.show{background:#fff;color:#1d1d1f;box-shadow:0 16px 28px #1d1d1f1c}
+  #menu i{background:#1d1d1f}
+  .nav-dropdown,.services-menu .nav-dropdown{background:#f5f5f7;border-color:#e5e5e7;box-shadow:none}
+  .nav-dropdown a:hover,.nav-dropdown a:focus-visible{background:#eaf4ff}
+}
+@media(max-width:720px){
+  .intro h1{max-width:100%;font-size:clamp(2.7rem,10vw,4.1rem)}
+  .intro p{max-width:440px}
+  .art{position:relative;inset:auto;width:89%;max-width:520px;margin:28px auto 24px;border-radius:22px}
+  .art img{width:100%;height:auto;display:block}
+  .intro{padding-top:40px}
+  .nav-dropdown,.services-menu .nav-dropdown{padding:6px}
+  .nav-link,.nav-toggle,.nav-dropdown a{min-height:44px}
+}
+@media(max-width:365px){.intro h1{font-size:2.48rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
