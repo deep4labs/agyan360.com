@@ -173,7 +173,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#0071e3
 .btn:hover{filter:none;border-color:#0066cc}
 #home{background:#f5f5f7}
 .art{inset:7% 5% 7% auto;width:45%;max-width:650px;border-radius:28px;overflow:hidden;mask-image:none;box-shadow:0 12px 40px #1d1d1f12}
-.art img{filter:saturate(.84) brightness(1.12);object-position:49% 43%}
+.art img{filter:none;object-position:49% 43%}
 .art:after{display:none}
 .intro h1{max-width:53%;font-size:clamp(3.4rem,5.25vw,5.5rem);line-height:1.06}
 .intro p{color:#515154;max-width:min(42vw,520px)}
