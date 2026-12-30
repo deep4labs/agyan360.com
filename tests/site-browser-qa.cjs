@@ -72,7 +72,12 @@ async function run(){
  }
  for(const path of ['index.html','services.html']){
   await page.goto(base+path);const matches=[["service-voice-agents","WMUfi80_OTg"],["service-crm-automation","eNs0mWO1qos"],["service-erp-integrations","OEFj7PTYZuY"],["service-invoicing-billing","HUd52MZUnUk"],["service-document-workflows","DNJ2aISxTj0"],["service-faceless-channels","N8M1_7oeUo8"],["service-ads-reels-videos","5o9dYY9yh7w"]];
+  const order=await page.locator('#catalog .catalog-grid article').evaluateAll(els=>els.map(el=>!!el.querySelector('.service-tile')));check(order.length===12&&order.slice(0,7).every(Boolean)&&order.slice(7).every(x=>!x),path+' video-backed services first and five others below');
+  check(await page.locator('#catalog .catalog-grid article:visible').count()===12,path+' default shows all service cards');
   for(const [service,id] of matches){const card=page.locator('#'+service+' a.service-tile');check(await card.count()===1&&await card.getAttribute('href')==='https://www.youtube.com/watch?v='+id&&await card.getAttribute('target')==='_blank'&&(await card.getAttribute('rel')).includes('noopener'),path+' relevant service video '+service);check(await card.locator('.video-preview img').count()===1,path+' service thumbnail '+id)}
+  const [voiceVideo]=await Promise.all([desktop.waitForEvent('page'),page.locator('#service-voice-agents a.service-tile').click()]);await voiceVideo.waitForURL('https://www.youtube.com/watch?v=WMUfi80_OTg');check(videoOpens.includes('WMUfi80_OTg'),'service thumbnail opens actual separate YouTube link');await voiceVideo.close();
+  await page.locator('#catalog .filters button').filter({hasText:'Voice & assistants'}).click();check(await page.locator('#catalog .catalog-grid article:visible').count()===3,'voice filter still uses stable service identity');await page.locator('#catalog .filters button').filter({hasText:'All services'}).click();
+  await page.locator('#service-invoicing-billing [data-solution]').click();check(await page.locator('#service').inputValue()==='Invoicing & Billing','service enquiry mapping remains correct');
  }
  await page.goto(base+'portfolio.html');
  const gallery=page.locator('#gallery');

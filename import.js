@@ -6,7 +6,7 @@ filters.className='filters'
 const catalogGrid=$('#catalog .catalog-grid')
 if(catalogGrid)catalogGrid.before(filters)
 function filterCatalogue(i){
- catalogue.forEach((el,j)=>el.hidden=i!==4&&grouping[j]!==i)
+ catalogue.forEach(el=>{const action=el.querySelector('[data-solution]');const originalIndex=Number(action?.dataset.solution);el.hidden=i!==4&&grouping[originalIndex]!==i})
  Array.from(filters.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
 }
 categories.forEach((name,i)=>{
@@ -15,13 +15,13 @@ categories.forEach((name,i)=>{
  b.onclick=()=>filterCatalogue(i)
  filters.append(b)
 })
-filterCatalogue(document.body.dataset.page==='index.html'?0:4)
+filterCatalogue(4)
 const extra=document.createElement('optgroup')
 extra.label='Service catalogue'
 select.append(extra)
 const catalogueOptions=['AI Voice Agents','WhatsApp Assistants','Personal AI Agents','CRM Automation','ERP & Integrations','Invoicing & Billing','Document & Data Workflows','Support & HR Workflows','Faceless Channels','AI Ads, Reels & Videos','Content Operations','Masterclasses & Training']
 for(const title of catalogueOptions)extra.append(new Option(title,title))
-catalogue.forEach(el=>{const title=el.querySelector('h3').textContent;el.querySelector('a').onclick=event=>goToEnquiry(event,'demo',title)})
+catalogue.forEach(el=>{const title=el.querySelector('h3').textContent;el.querySelector('[data-solution]').onclick=event=>goToEnquiry(event,'demo',title)})
 extra.append(new Option('Business Workflow Automation','Business Workflow Automation'))
 if($('#workflow'))$('#workflow').onclick=event=>goToEnquiry(event,'call','Business Workflow Automation')
 const billingEnquiry=$('[data-billing-enquiry]');if(billingEnquiry)billingEnquiry.onclick=event=>goToEnquiry(event,'demo','Invoicing & Billing')
