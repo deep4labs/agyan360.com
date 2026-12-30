@@ -313,3 +313,6 @@ dialog::backdrop{background:#1d1d1f66;backdrop-filter:blur(6px)}
  #catalog .text-service .textlink{font-size:.82rem;white-space:normal;max-width:85px;line-height:1.35;text-align:right;text-underline-offset:3px}
 }
 @media(max-width:365px){#catalog .catalog-grid .text-service{grid-template-columns:minmax(0,1fr) 72px;padding:11px 12px}#catalog .text-service .textlink{max-width:72px}}
+
+/* Make footer navigation legible without changing destinations. */
+.policies a{font-weight:700}
