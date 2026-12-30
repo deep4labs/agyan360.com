@@ -49,6 +49,14 @@ async function run(){
  check(await page.locator('#menu').isHidden(),'no desktop hamburger');
  check(await page.locator('#home,#services,#catalog,#industries,#portfolio,#about,#calculator,#pricing,#contact').count()===9,'original homepage sections restored');
  check(await page.locator('#catalog .catalog-grid article').count()===12&&await page.locator('#catalog .catalog-grid article:visible').count()>=3,'existing twelve services retained and main catalogue visible');
+ check(await page.locator('.contact-methods .contact-method').count()===4,'four compact contact action cards');
+ check(await page.locator('.contact-email').getAttribute('href')==='mailto:agyan24x7@gmail.com'&&await page.locator('.contact-phone').getAttribute('href')==='tel:+919307481211'&&await page.locator('.contact-whatsapp').getAttribute('href')==='https://wa.me/919307481211'&&await page.locator('.contact-telegram').getAttribute('href')==='https://t.me/agyan360_bot?start=website','existing contact links unchanged');
+ check(await page.locator('#intentTitle').textContent()==='Request a free consultation'&&await page.locator('#when').isVisible()&&await page.locator('#quoteOptions').isHidden()&&await page.locator('#demoOptions').isHidden(),'Free Call displays consultation fields');
+ await page.locator('#demo').click();check(await page.locator('#intentTitle').textContent()==='Book a product demo'&&await page.locator('#demoOptions').isVisible()&&await page.locator('#quoteOptions').isHidden()&&await page.locator('#directSubmit').textContent()==='Request demo','Demo displays distinct format and action');
+ await page.locator('#quote').click();check(await page.locator('#intentTitle').textContent()==='Request a project quote'&&await page.locator('#quoteOptions').isVisible()&&await page.locator('#when').isHidden()&&await page.locator('#demoOptions').isHidden()&&await page.locator('#directSubmit').textContent()==='Request quote','Quote displays budget/timeline; hides call date');
+ check(await page.locator('#directSubmit').evaluate(e=>Number(getComputedStyle(e).fontWeight)>=700),'primary contact button bold');
+ await page.locator('#call').click();check(await page.locator('#quoteOptions select').first().isDisabled()&&await page.locator('#demoOptions select').isDisabled(),'hidden fields disabled and not submitted');
+
  const services=page.locator('nav .nav-item').filter({has:page.locator('a.nav-link[href="services.html"]')});
  const billing=page.locator('nav .nav-item').filter({has:page.locator('a.nav-link[href="billing.html"]')});
  await services.hover();check(await services.locator('.nav-dropdown').isVisible(),'desktop hover opens Services');
@@ -103,7 +111,7 @@ async function run(){
  check(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile page has no horizontal overflow');
  // Screenshot only the public, untouched preview, before synthetic form tests.
  screenshotMode=true;await page.setViewportSize({width:1440,height:900});await page.goto(base);await page.screenshot({path:path.join(shots,'desktop-home.png')});await services.hover();await page.screenshot({path:path.join(shots,'desktop-services-hover.png')});await page.mouse.move(5,5);await page.locator('#portfolio').scrollIntoViewIfNeeded();await page.waitForTimeout(400);await page.locator('#portfolio').screenshot({path:path.join(shots,'desktop-video-previews.png')});await page.goto(base+'industries.html');await page.locator('.casegrid').screenshot({path:path.join(shots,'desktop-industry-demos.png')});await page.goto(base+'services.html');await page.locator('#service-voice-agents').screenshot({path:path.join(shots,'desktop-service-demo.png')});
- await phone.goto(base);await phone.screenshot({path:path.join(shots,'mobile-home.png')});await phone.locator('#menu').tap();await mobileServices.locator('.nav-toggle').tap();await phone.screenshot({path:path.join(shots,'mobile-menu.png')});
+ await phone.goto(base);await phone.screenshot({path:path.join(shots,'mobile-home.png')});await phone.locator('#menu').tap();await mobileServices.locator('.nav-toggle').tap();await phone.screenshot({path:path.join(shots,'mobile-menu.png')});await phone.goto(base+'contact.html#contact');await phone.locator('#contact').scrollIntoViewIfNeeded();await phone.screenshot({path:path.join(shots,'mobile-contact.png')});await phone.locator('#quote').tap();await phone.locator('#enquiry').screenshot({path:path.join(shots,'mobile-quote-form.png')});
  screenshotMode=false;await page.setViewportSize({width:1024,height:768});await page.goto(base);check(await page.locator('#navigation').isVisible()&&await page.locator('#menu').isHidden(),'compact desktop navigation remains horizontal at 1024px');check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'compact desktop has no horizontal overflow');
  await page.setViewportSize({width:1440,height:900});
  for(const scenario of ['match','mismatch','timeout']){
@@ -112,12 +120,18 @@ async function run(){
   await page.locator('input[name=phone]').fill('9999999999');
   await page.locator('input[name=email]').fill('synthetic@example.invalid');
   await page.locator('select[name=industry]').selectOption('Other');
+  await page.locator('select[name=demoFormat]').selectOption('Online walkthrough');
   await page.locator('input[name=consent]').check();
   await page.locator('button[value=direct]').click();
   if(scenario==='match'){await page.waitForURL('**/thank-you.html');check(page.url()===base+'thank-you.html','matching receipt redirects to relative thank-you')}
   else{await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('Receipt could not be confirmed.'),null,{timeout:45000});check(page.url().includes('billing.html')&&!page.url().includes('thank-you'),'mock '+scenario+' remains on form, no false confirmation')}
  }
- check(posts.length===3&&posts.every(p=>p.name==='Synthetic QA'&&p.email==='synthetic@example.invalid'&&p.consent===true),'only three synthetic intercepted submissions');
+ mode='match';await page.goto(base+'contact.html');await page.locator('#quote').click();
+ await page.locator('input[name=person]').fill('Synthetic QA');await page.locator('input[name=phone]').fill('9999999999');await page.locator('input[name=email]').fill('synthetic@example.invalid');
+ await page.locator('select[name=industry]').selectOption('Other');await page.locator('select[name=budget]').selectOption('₹10,000–₹25,000');await page.locator('select[name=timeline]').selectOption('Within 2–4 weeks');await page.locator('textarea[name=brief]').fill('Synthetic project quote test');await page.locator('input[name=consent]').check();await page.locator('button[value=direct]').click();await page.waitForURL('**/thank-you.html');
+ check(posts.length===4&&posts.every(p=>p.name==='Synthetic QA'&&p.email==='synthetic@example.invalid'&&p.consent===true),'only four synthetic intercepted submissions');
+ check(posts.slice(0,3).every(p=>p.message.includes('Demo format: Online walkthrough')),'demo format preserved in existing backend message');
+ check(posts[3].message.startsWith('Quote |')&&posts[3].message.includes('Budget: ₹10,000–₹25,000')&&posts[3].message.includes('Timeline: Within 2–4 weeks')&&!posts[3].message.includes('Preferred time:'),'quote budget/timeline sent through existing message schema');
  check(errors.length===0,'no uncaught browser JS errors: '+errors.join(';'));
  console.log('BROWSER QA:',checks,'assertions passed; all browser external network requests intercepted; actual public thumbnail GETs only for screenshots.');
  }finally{await browser.close();server.close()}

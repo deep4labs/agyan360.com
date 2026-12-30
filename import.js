@@ -97,6 +97,7 @@ function setLanguage(value){
  $('#language').lang=hindi?'en':'hi'
  $('#language').textContent=hindi?'English':'हिंदी'
  refreshTime()
+ renderIntent()
  updateHint()
 }
 $('#language').onclick=()=>{
@@ -126,5 +127,6 @@ Object.assign(dictionary,{
  'For direct enquiries, enter your phone and industry. We save your details in Google Sheets to follow up.':'फॉर्म से सीधे भेजने के लिए फोन और इंडस्ट्री भरें। आपसे संपर्क करने के लिए हम जानकारी Google Sheets में सेव करते हैं।'
 })
 Object.assign(dictionary,{"Smart Receptionist — missed call recovery":"स्मार्ट रिसेप्शनिस्ट — मिस्ड कॉल रिकवरी","School Admission Assistant":"स्कूल एडमिशन असिस्टेंट","Restaurant QR Ordering":"रेस्टोरेंट QR ऑर्डरिंग","AI Invoice Generation":"इनवॉइस जनरेशन","Property Comparison — data workflow":"प्रॉपर्टी तुलना — डेटा वर्कफ़्लो","Property explainer short":"प्रॉपर्टी एक्सप्लेनर शॉर्ट","Property Marketing Assets":"प्रॉपर्टी मार्केटिंग एसेट्स","Smart Clinic / Doctor Receptionist":"स्मार्ट क्लिनिक / डॉक्टर रिसेप्शनिस्ट"})
+Object.assign(dictionary,{"Email":"ईमेल","Call us":"कॉल करें","Telegram":"टेलीग्राम","Chat now":"चैट करें","Demo format (optional)":"डेमो का तरीका (वैकल्पिक)","Choose a format":"तरीका चुनें","Online walkthrough":"ऑनलाइन डेमो","Recorded demo":"रिकॉर्डेड डेमो","Estimated budget (optional)":"अनुमानित बजट (वैकल्पिक)","Target timeline (optional)":"समयसीमा (वैकल्पिक)","Select a range":"बजट चुनें","Choose timing":"समय चुनें","Under ₹10,000":"₹10,000 से कम","Above ₹50,000":"₹50,000 से अधिक","Not decided":"अभी तय नहीं","Within 7 days":"7 दिन के अंदर","Within 2–4 weeks":"2–4 सप्ताह में","Within 1–3 months":"1–3 महीने में","Flexible":"लचीला"})
 try{if(localStorage.getItem('agyan360-language')==='hi')setLanguage(true)}catch{}
 if(location.hash==='#contact'&&new URLSearchParams(location.search).get('request')==='demo')choose('demo')

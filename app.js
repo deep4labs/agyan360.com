@@ -47,6 +47,20 @@ plans.forEach(([name,amount,who,items],i)=>{
 let requestType='call'
 const statusEl=$('#status'),draft=$('#draft'),date=form.elements.date
 const ask=(en,hi)=>document.documentElement.lang==='hi'?hi:en
+const intentCopy={
+ call:{title:['Request a free consultation','मुफ़्त सलाह के लिए अनुरोध'],desc:['Tell us what you would like to discuss and choose a convenient time.','अपनी ज़रूरत बताएं और सुविधाजनक समय चुनें।'],service:['Service or package (optional)','सेवा या पैकेज (वैकल्पिक)'],when:['Preferred call time (IST) · optional','कॉल का पसंदीदा समय (IST) · वैकल्पिक'],brief:['What would you like to discuss?','आप किस बारे में बात करना चाहते हैं?'],placeholder:['Your question or business challenge','अपना सवाल या बिज़नेस की समस्या लिखें'],cta:['Request free call','फ्री कॉल का अनुरोध करें']},
+ demo:{title:['Book a product demo','प्रोडक्ट डेमो का अनुरोध'],desc:['Choose the solution you want to see and how you prefer to view the demo.','जिस समाधान का डेमो चाहिए और डेमो का तरीका चुनें।'],service:['Which solution would you like to see?','कौन-सा समाधान देखना चाहते हैं?'],when:['Preferred demo time (IST) · optional','डेमो का पसंदीदा समय (IST) · वैकल्पिक'],brief:['What should we demonstrate?','डेमो में आप क्या देखना चाहते हैं?'],placeholder:['Example: appointment booking, invoice generation or workflow automation','उदाहरण: अपॉइंटमेंट, इनवॉइस या वर्कफ़्लो'],cta:['Request demo','डेमो का अनुरोध करें']},
+ quote:{title:['Request a project quote','प्रोजेक्ट का कोटेशन मांगें'],desc:['Describe the scope, approximate budget and delivery timeline. We’ll confirm pricing separately.','काम, अनुमानित बजट और समयसीमा बताएं। कीमत अलग से तय होगी।'],service:['Service or project type','सेवा या प्रोजेक्ट का प्रकार'],when:['Preferred call time (IST) · optional','कॉल का पसंदीदा समय (IST) · वैकल्पिक'],brief:['Describe your project requirements','अपने प्रोजेक्ट की ज़रूरतें बताएं'],placeholder:['Deliverables, integrations, expected outcome and special requirements','डिलीवरी, इंटीग्रेशन और अपेक्षित परिणाम'],cta:['Request quote','कोटेशन का अनुरोध करें']}
+}
+function renderIntent(){
+ const copy=intentCopy[requestType];form.dataset.intent=requestType;
+ for(const [id,field] of [['intentTitle','title'],['intentDesc','desc'],['serviceLabel','service'],['whenLabel','when'],['briefLabel','brief'],['directSubmit','cta']]){const el=$('#'+id);if(el)el.textContent=ask(...copy[field])}
+ form.elements.brief.placeholder=ask(...copy.placeholder)
+ for(const [id,active] of [['demoOptions',requestType==='demo'],['quoteOptions',requestType==='quote']]){const block=$('#'+id);if(block){block.hidden=!active;block.querySelectorAll('select').forEach(el=>el.disabled=!active)}}
+}
+function intentDetails(){
+ return [['demoFormat','Demo format','डेमो का तरीका'],['budget','Budget','बजट'],['timeline','Timeline','समयसीमा']].flatMap(([name,en,hi])=>{const field=form.elements[name];return field&&!field.disabled&&field.value?[ask(en,hi)+': '+field.value]:[]})
+}
 function updateHint(){
  draft.hidden=true
  draft.value=''
@@ -58,9 +72,11 @@ function choose(type,choice){
  for(const id of ['call','demo','quote'])$('#'+id).setAttribute('aria-pressed',String(type===id))
  $('#when').hidden=date.disabled=type==='quote'
  if(choice!==undefined)select.value=choice
+ renderIntent()
  updateHint()
 }
 for(const type of ['call','demo','quote'])$('#'+type).onclick=()=>choose(type)
+renderIntent()
 function goToEnquiry(event,type,choice){
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
  event.preventDefault()
@@ -93,6 +109,7 @@ form.onsubmit=async e=>{
  const msg=[ask('Hello अGyan360, I’m '+client+'. I’d like '+intent+'.','नमस्ते अGyan360, मेरा नाम '+client+' है। मुझे '+intent+' चाहिए।'),
  ask('Interest: ','सेवा: ')+select.selectedOptions[0].textContent,
  ...['phone','email','industry'].map(key=>form.elements[key].value.trim()?key+': '+form.elements[key].value.trim():''),
+ ...intentDetails(),
  !date.disabled&&date.value?ask('Preferred time: ','पसंदीदा समय: ')+date.value.replace('T',' ')+' IST':'',form.elements.brief.value.trim()].filter(Boolean).join('\n')
  updateHint()
  if(channel==='copy'){

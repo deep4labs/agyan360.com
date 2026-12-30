@@ -249,3 +249,43 @@ dialog::backdrop{background:#1d1d1f66;backdrop-filter:blur(6px)}
 .catalog-grid .service-tile>span{color:#0066cc;font-size:.88rem;font-weight:550}
 .catalog-grid .service-tile+.textlink{margin-top:14px}
 .catalog-grid .service-tile:hover>span{text-decoration:underline}
+
+/* Compact contact cards and purpose-specific enquiry states. All original routes stay intact. */
+.contact-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:540px;margin:0 0 16px}
+.contact-method{display:flex;align-items:center;gap:11px;padding:13px;background:#fff;color:#1d1d1f;border:1px solid #d2d2d7;border-radius:14px;min-height:68px;min-width:0;transition:transform .2s,border-color .2s,box-shadow .2s}
+.contact-method:hover,.contact-method:focus-visible{transform:translateY(-2px);border-color:#0066cc;box-shadow:0 5px 16px #1d1d1f12}
+.contact-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;flex:0 0 36px;background:#edf5ff;color:#0066cc}
+.contact-icon svg{width:21px;height:21px;stroke-width:1.8}
+.contact-whatsapp .contact-icon{background:#e7f6eb;color:#167342}
+.contact-telegram .contact-icon{background:#eaf5fc;color:#0066a0}
+.contact-meta{display:flex;flex-direction:column;gap:4px;min-width:0}
+.contact-label{color:#515154;font-size:.78rem;font-weight:650;line-height:1.25}
+.contact-meta strong{font-size:.91rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere;color:#1d1d1f}
+.contact-whatsapp .contact-meta strong,.contact-telegram .contact-meta strong{color:#0066cc}
+.contact-location{display:block;color:#515154;margin-top:5px}
+.btn,#enquiry button[type=submit]{font-weight:700}
+.outline{border-width:2px}
+#enquiry .toggle{background:#f0f0f3;gap:4px;padding:4px}
+#enquiry .toggle button{font-weight:700;min-height:44px;line-height:1.25;color:#424245}
+#enquiry .toggle button[aria-pressed=true]{background:#0066cc;color:#fff;box-shadow:none}
+#enquiry .intent-intro{padding:0 0 15px;border-bottom:1px solid #e5e5e7}
+#enquiry .intent-intro h3{font-size:1.34rem;line-height:1.25;letter-spacing:-.025em;color:#1d1d1f}
+#enquiry .intent-intro p{font-size:.95rem;line-height:1.5;margin:8px 0 0;max-width:100%;color:#515154}
+#enquiry label{font-weight:600}
+#enquiry .intent-extra{padding:12px;background:#f5f5f7;border:1px solid #e5e5e7;border-radius:12px}
+#enquiry .intent-extra select{background-color:white}
+#enquiry #directSubmit{min-height:52px}
+#enquiry .alternatives .btn{font-weight:700;border-width:2px}
+#contact{scroll-margin-top:90px}
+@media(max-width:720px){
+ .contact p{margin:14px 0 22px}
+ .contact-methods{max-width:100%;gap:9px}
+ .contact-email,.contact-phone{grid-column:1/-1;min-height:58px}
+ .contact-method{padding:10px 12px;gap:10px;border-radius:12px;min-height:58px}
+ .contact-meta strong{font-size:.94rem}
+ .contact-label{font-size:.78rem}
+ #enquiry .intent-intro h3{font-size:1.22rem}
+ #enquiry .intent-intro p{font-size:.9rem}
+ #contact{scroll-margin-top:72px}
+}
+@media(max-width:365px){.contact-method{gap:7px;padding-inline:9px}.contact-icon{width:31px;height:31px;flex-basis:31px}.contact-meta strong{font-size:.85rem}}
