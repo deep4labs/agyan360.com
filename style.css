@@ -316,3 +316,6 @@ dialog::backdrop{background:#1d1d1f66;backdrop-filter:blur(6px)}
 
 /* Make footer navigation legible without changing destinations. */
 .policies a{font-weight:700}
+
+/* Natural licensed photography for the light hero, no tint or artificial glow. */
+.art img[src="hero-natural.jpg"]{filter:none;object-position:53% 44%}
