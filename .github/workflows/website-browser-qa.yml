@@ -9,12 +9,14 @@ on:
       - '*.js'
       - 'sitemap.xml'
       - 'tests/site-browser-qa.cjs'
+      - 'tests/easybilling-pilot-intent-qa.cjs'
+      - 'demos/easybilling/index.html'
       - '.github/workflows/website-browser-qa.yml'
 permissions:
   contents: read
 jobs:
   browser:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'staging/mentor-navigation-and-video'
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'staging/mentor-navigation-and-video' || github.event.pull_request.head.ref == 'qa/easybilling-pilot-intent')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -30,6 +32,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test local preview only (external requests mocked)
         run: node tests/site-browser-qa.cjs
+
+      - name: Test supervised pilot intent (local only)
+        run: node tests/easybilling-pilot-intent-qa.cjs
 
       - name: Save public preview screenshots
         if: always()

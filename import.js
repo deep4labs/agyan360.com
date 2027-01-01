@@ -132,3 +132,12 @@ Object.assign(dictionary,{"Email":"ईमेल","Call us":"कॉल करे�
 Object.assign(dictionary,{"Service catalogue":"सेवा सूची","See solutions in action.":"समाधान काम करते हुए देखें।","Watch available demos, then choose a solution for your business.":"डेमो देखें और अपने बिज़नेस के लिए समाधान चुनें।","More ways we can help":"मदद के और तरीके","Focused services for the rest of your workflow.":"आपके बाकी कामों के लिए उपयोगी सेवाएँ।"})
 try{if(localStorage.getItem('agyan360-language')==='hi')setLanguage(true)}catch{}
 if(location.hash==='#contact'&&new URLSearchParams(location.search).get('request')==='demo')choose('demo')
+// Only this known public product deep link may initialise the pilot form.
+if(location.pathname.endsWith('/contact.html')&&location.hash==='#enquiry'){
+ const pilot=new URLSearchParams(location.search)
+ if([...pilot].length===2&&pilot.get('intent')==='demo'&&pilot.get('product')==='easybilling'){
+  const label='EasyBilling AI 2.0'
+  extra.append(new Option(label,label))
+  choose('demo',label)
+ }
+}
